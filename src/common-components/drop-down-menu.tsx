@@ -1,6 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import CommonAnimationWrapper from "./common-animation-wrapper";
 import CommonInputField from "./common-input-field";
+import { strings } from "../string";
 
 interface DropDownMenuProps {
   choice: { id: string; name: string } | null;
@@ -42,7 +43,7 @@ function DropDownMenu({
           className="w-full absolute top-1 border border-slate-500 rounded-xl bg-white flex flex-col gap-2 max-h-80 overflow-y-auto  overflow-x-hidden"
         >
           {options && options.length === 0 ? (
-            <h1 className="m-auto text-slate-600 my-4"> No Results Found</h1>
+            <h1 className="m-auto text-slate-600 my-4">{strings.noResultsFound.en}</h1>
           ) : (
             options &&
             options.map((option) => (

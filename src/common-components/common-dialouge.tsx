@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from "motion/react";
+import { strings } from "../string";
 interface CommonDialougeProps {
   sizeType?: "small" | "basic" | "medium" | "large";
   closeDialouge: () => void;
@@ -43,7 +44,7 @@ function CommonDialouge({
                 className={`fixed flex flex-col min-w-[55vw] md:min-w-[35vw] lg:min-w-0 ${dimensions().width} h-100 p-4 rounded-2xl bg-white border border-slate-500`}
               >
                 <div className="flex flex-row items-center">
-                  <h1 className="text-base font-semibold mt-0.5">Title</h1>
+                  <h1 className="text-base font-semibold mt-0.5">{strings.title.en}</h1>
                   <i
                     onClick={closeDialouge}
                     className="bx bx-x text-slate-500 ml-auto text-xl cursor-pointer"

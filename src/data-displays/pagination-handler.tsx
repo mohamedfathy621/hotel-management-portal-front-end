@@ -2,6 +2,7 @@ import type { Dispatch } from "react";
 import type { PaginationMetaData } from "../Models/CommonModels";
 import type { PaginationAction } from "../Logic/services/paginationHelper";
 import CommonButton from "../common-components/common-button";
+import { strings } from "../string";
 
 interface PaginationHandlerProps {
   /** The pagination state from `usePagination`. */
@@ -22,7 +23,7 @@ function PaginationHandler({ pagination, dispatch }: PaginationHandlerProps) {
         size="basic"
         disabled={pagination.page_index <= 1}
       >
-        Previous
+        {strings.previous.en}
       </CommonButton>
       <div className="flex flex-row gap-3 m-auto">
         {Array.from(
@@ -55,7 +56,7 @@ function PaginationHandler({ pagination, dispatch }: PaginationHandlerProps) {
           size="basic"
           disabled={pagination.page_index >= pagination.total_pages}
         >
-          Next
+          {strings.next.en}
         </CommonButton>
       </div>
     </div>

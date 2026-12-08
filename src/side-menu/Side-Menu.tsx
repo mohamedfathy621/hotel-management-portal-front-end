@@ -1,6 +1,7 @@
 import type { CommonNavaigationLink } from "../Models/CommonModels";
 import SideMenuOptionWrapper from "./Side-Menu-Option-Wrapper";
 import { motion, AnimatePresence } from "motion/react";
+import { strings } from "../string";
 
 interface SideMenuProps {
   hideSideMenu: boolean;
@@ -24,7 +25,7 @@ function SideMenu({ hideSideMenu, links, animated }: SideMenuProps) {
             <img
               src="/horizontalWhite.png"
               className="mb-8 scale-y-80"
-              alt="Logo"
+              alt={strings.logo.en}
             />
 
             {links.map((link) => (

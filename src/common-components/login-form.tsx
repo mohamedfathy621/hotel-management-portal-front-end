@@ -1,6 +1,7 @@
 import { useState } from "react";
 import CommonButton from "./common-button";
 import CommonInputField from "./common-input-field";
+import { strings } from "../string";
 
 function LoginForm() {
   const [userName, setUserName] = useState<string>("");
@@ -12,25 +13,27 @@ function LoginForm() {
         <img
           src="/horizontalNoBG.png"
           className="scale-y-80 w-80 "
-          alt="Logo"
+          alt={strings.logo.en}
         />
-        <h1 className="text-4xl text-slate-700 font-semibold mx-auto">LOGIN</h1>
+        <h1 className="text-4xl text-slate-700 font-semibold mx-auto">
+          {strings.loginTitle.en}
+        </h1>
         <CommonInputField
-          label="User Name"
+          label={strings.userName.en}
           type="text"
           id="user-name"
           value={userName}
           setValue={setUserName}
         ></CommonInputField>
         <CommonInputField
-          label="Password"
+          label={strings.password.en}
           type="password"
           id="password"
           value={password}
           setValue={setPassword}
         ></CommonInputField>
         <CommonButton type="primary" onClick={() => {}} size="full">
-          Login
+          {strings.login.en}
         </CommonButton>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import type { Dispatch, SetStateAction } from "react";
+import { strings } from "../string";
 
 interface BaseCommonInputFieldProps {
   label: string;
@@ -96,7 +97,7 @@ function CommonInputField({
         )}
       </span>
 
-      <span className="text-sm">Remember me</span>
+      <span className="text-sm">{strings.rememberMe.en}</span>
     </label>
   );
 

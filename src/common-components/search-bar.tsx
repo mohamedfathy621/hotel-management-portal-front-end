@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import CommonInputField from "./common-input-field";
 import type { Dispatch, SetStateAction } from "react";
 import CommonAnimationWrapper from "./common-animation-wrapper";
+import { strings } from "../string";
 
 interface commonSearchBarProps {
   searchFunction: (search: string) => Promise<{ name: string; id: string }[]>;
@@ -118,7 +119,9 @@ function SearchBar({
         >
           <div className="w-full absolute top-1 border border-slate-500 rounded-xl bg-white flex flex-col gap-2 max-h-80 overflow-y-auto  overflow-x-hidden">
             {results && results.length === 0 ? (
-              <h1 className="m-auto text-slate-600 my-4"> No Results Found</h1>
+              <h1 className="m-auto text-slate-600 my-4">
+                {strings.noResultsFound.en}
+              </h1>
             ) : (
               results &&
               results.map((result) => (

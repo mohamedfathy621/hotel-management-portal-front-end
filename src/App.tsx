@@ -5,6 +5,7 @@ import SideMenu from "./side-menu/Side-Menu";
 import NavBar from "./nav-bar/nav-bar";
 import "react-datepicker/dist/react-datepicker.css";
 import CommonDialouge from "./common-components/common-dialouge";
+import { strings } from "./string";
 
 function App() {
   const [hideSideMenu, setHideSideMenu] = useState<boolean>(true);
@@ -20,10 +21,10 @@ function App() {
             links={[
               {
                 url: "/Home",
-                name: "Home",
+                name: strings.home.en,
                 icon: "bx bxs-home",
                 subLinks: [
-                  { url: "/Home/Hotel", name: "Hotel", icon: "bx bx-home-alt" },
+                  { url: "/Home/Hotel", name: strings.hotel.en, icon: "bx bx-home-alt" },
                 ],
               },
             ]}
@@ -37,10 +38,10 @@ function App() {
           links={[
             {
               url: "/Home",
-              name: "Home",
+              name: strings.home.en,
               icon: "bx bxs-home",
               subLinks: [
-                { url: "/Home/Hotel", name: "Hotel", icon: "bx bx-home-alt" },
+                { url: "/Home/Hotel", name: strings.hotel.en, icon: "bx bx-home-alt" },
               ],
             },
           ]}

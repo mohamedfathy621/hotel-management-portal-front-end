@@ -2,6 +2,7 @@ import { useState } from "react";
 import { usePagination } from "../Logic/services/paginationHelper";
 import PaginationHandler from "./pagination-handler";
 import LoadingSpinner from "../common-components/Loading-Spinner";
+import { strings } from "../string";
 
 interface DataTableProps<T extends object> {
   headers: string[];
@@ -15,7 +16,7 @@ function DataTable<T extends object>({
   headers,
   dataKeys,
   data,
-  noDataFound = "no data found",
+  noDataFound = strings.noDataFound.en,
   tableLabel,
 }: DataTableProps<T>) {
   const [loading, SetLoading] = useState<boolean>(true);
@@ -45,7 +46,7 @@ function DataTable<T extends object>({
           </div>
         ) : error ? (
           <p className="text-sm text-rose-600">
-            Could not load the members. Please try again.
+            {strings.loadMembersError.en}
           </p>
         ) : (
           <>
