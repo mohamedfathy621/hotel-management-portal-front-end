@@ -23,10 +23,28 @@ export const strings = {
   login: { en: "Login", ar: "دخول" },
   rememberMe: { en: "Remember me", ar: "تذكرني" },
 
+  email: { en: "Email", ar: "البريد الإلكتروني" },
+
   // Data table
-  loadMembersError: {
-    en: "Could not load the members. Please try again.",
-    ar: "تعذر تحميل الأعضاء. يرجى المحاولة مرة أخرى.",
+  loadDataError: {
+    en: "Could not load the data. Please try again.",
+    ar: "تعذر تحميل البيانات. يرجى المحاولة مرة أخرى.",
+  },
+  actions: { en: "Actions", ar: "الإجراءات" },
+
+  // Common actions
+  save: { en: "Save", ar: "حفظ" },
+  cancel: { en: "Cancel", ar: "إلغاء" },
+  create: { en: "Create", ar: "إنشاء" },
+  edit: { en: "Edit", ar: "تعديل" },
+  delete: { en: "Delete", ar: "حذف" },
+  close: { en: "Close", ar: "إغلاق" },
+  confirm: { en: "Confirm", ar: "تأكيد" },
+  pleaseWait: { en: "Please wait…", ar: "يرجى الانتظار…" },
+  areYouSure: { en: "Are you sure?", ar: "هل أنت متأكد؟" },
+  deleteConfirmMessage: {
+    en: "This action cannot be undone.",
+    ar: "لا يمكن التراجع عن هذا الإجراء.",
   },
 
   // Pagination

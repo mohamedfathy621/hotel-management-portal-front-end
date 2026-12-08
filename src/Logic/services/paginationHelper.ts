@@ -18,7 +18,7 @@ const paginationReducer = (
     case "NEXT":
       return {
         ...state,
-        page_index: Math.min(state.page_index + 1, state.total_pages),
+        page_index: Math.min(state.page_index + 1, Math.max(state.total_pages, 1)),
       };
 
     case "PREVIOUS":
@@ -30,7 +30,10 @@ const paginationReducer = (
     case "SET_PAGE":
       return {
         ...state,
-        page_index: Math.min(Math.max(action.payload, 1), state.total_pages),
+        page_index: Math.min(
+          Math.max(action.payload, 1),
+          Math.max(state.total_pages, 1),
+        ),
       };
     case "SET_METADATA":
       return {

@@ -1,30 +1,49 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import CommonButton from "./common-button";
 import CommonInputField from "./common-input-field";
 import { strings } from "../string";
 import { colors } from "../color";
 
-function LoginForm() {
-  const [userName, setUserName] = useState<string>("");
+interface LoginFormProps {
+  onSubmit: (email: string, password: string) => void;
+  loading?: boolean;
+  /** Error message shown above the button. */
+  error?: string | null;
+  title?: string;
+}
+
+/** Full-page login card (logo, email, password, submit). Enter submits. */
+function LoginForm({
+  onSubmit,
+  loading = false,
+  error = null,
+  title = strings.loginTitle.en,
+}: LoginFormProps) {
+  const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
 
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!loading) onSubmit(email.trim(), password);
+  };
+
   return (
-    <div className="h-screen w-screen max-h-screen max-w-screen flex  justify-center">
-      <div className="flex flex-col gap-4 mt-20">
+    <div className="min-h-screen w-full flex justify-center px-4">
+      <form className="flex flex-col gap-4 mt-20 w-full max-w-80" onSubmit={handleSubmit}>
         <img
           src="/horizontalNoBG.png"
           className="scale-y-80 w-80 "
           alt={strings.logo.en}
         />
         <h1 className={`text-4xl ${colors.loginForm.title} font-semibold mx-auto`}>
-          {strings.loginTitle.en}
+          {title}
         </h1>
         <CommonInputField
-          label={strings.userName.en}
+          label={strings.email.en}
           type="text"
-          id="user-name"
-          value={userName}
-          setValue={setUserName}
+          id="email"
+          value={email}
+          setValue={setEmail}
         ></CommonInputField>
         <CommonInputField
           label={strings.password.en}
@@ -33,10 +52,16 @@ function LoginForm() {
           value={password}
           setValue={setPassword}
         ></CommonInputField>
-        <CommonButton type="primary" onClick={() => {}} size="full">
-          {strings.login.en}
+        {error && <p className={`text-sm ${colors.form.error}`}>{error}</p>}
+        <CommonButton
+          type="primary"
+          htmlType="submit"
+          size="full"
+          disabled={loading || !email || !password}
+        >
+          {loading ? strings.pleaseWait.en : strings.login.en}
         </CommonButton>
-      </div>
+      </form>
     </div>
   );
 }

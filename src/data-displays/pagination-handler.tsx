@@ -10,12 +10,18 @@ interface PaginationHandlerProps {
   pagination: PaginationMetaData;
   /** The `dispatch` from `usePagination`. */
   dispatch: Dispatch<PaginationAction>;
+  /** How many page numbers to show around the current one. Default 2. */
+  siblings?: number;
 }
 
 /** Previous / page numbers / Next bar shown under a paginated list. */
-function PaginationHandler({ pagination, dispatch }: PaginationHandlerProps) {
+function PaginationHandler({ pagination, dispatch, siblings = 2 }: PaginationHandlerProps) {
+  const first = Math.max(1, pagination.page_index - siblings);
+  const last = Math.min(pagination.total_pages, pagination.page_index + siblings);
+  const pages = Array.from({ length: Math.max(last - first + 1, 0) }, (_, ind) => first + ind);
+
   return (
-    <div className="w-full flex flex-row">
+    <div className="w-full flex flex-row items-center gap-3">
       <CommonButton
         type="cancel"
         onClick={() => {
@@ -26,11 +32,8 @@ function PaginationHandler({ pagination, dispatch }: PaginationHandlerProps) {
       >
         {strings.previous.en}
       </CommonButton>
-      <div className="flex flex-row gap-3 m-auto">
-        {Array.from(
-          { length: pagination.total_pages },
-          (_, ind) => ind + 1,
-        ).map((num) => {
+      <div className="flex flex-row flex-wrap gap-3 m-auto">
+        {pages.map((num) => {
           return (
             <span
               key={num}

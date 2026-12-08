@@ -11,7 +11,7 @@ function NotificationContainer({
 }: NotificationContainerProps) {
   return (
     <div
-      className={`w-fit h-fit ${top ? "top-20" : "bottom-20"} ${right ? "right-5" : ""}  fixed flex flex-col gap-4 pb-3`}
+      className={`w-fit h-fit ${top ? "top-20" : "bottom-20"} ${right ? "right-5" : ""} fixed z-50 flex flex-col gap-4 pb-3`}
     >
       {children}
     </div>

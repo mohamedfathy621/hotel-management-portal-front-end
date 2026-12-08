@@ -1,7 +1,6 @@
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import type { Dispatch, SetStateAction } from "react";
-import { strings } from "../string";
 import { colors } from "../color";
 
 interface BaseCommonInputFieldProps {
@@ -33,6 +32,8 @@ type CommonInputFieldProps = BaseCommonInputFieldProps &
         type: "date";
         value: Date | null;
         setValue: Dispatch<SetStateAction<Date | null>>;
+        /** Also pick a time (format dd/MM/yyyy HH:mm). */
+        withTime?: boolean;
       }
     | {
         type: "check";
@@ -40,21 +41,23 @@ type CommonInputFieldProps = BaseCommonInputFieldProps &
         setValue: Dispatch<SetStateAction<boolean>>;
       }
   );
-function CommonInputField({
-  value,
-  setValue,
-  type,
-  label,
-  placeHolder,
-  id,
-  icon,
-  loading,
-  locked,
-  disabled = false,
-  onBlur,
-  onFocus,
-  unlock,
-}: CommonInputFieldProps) {
+function CommonInputField(props: CommonInputFieldProps) {
+  const {
+    value,
+    setValue,
+    type,
+    label,
+    placeHolder,
+    id,
+    icon,
+    loading,
+    locked,
+    disabled = false,
+    onBlur,
+    onFocus,
+    unlock,
+  } = props;
+  const withTime = props.type === "date" && props.withTime;
   const inputLabel = <label htmlFor={id}>{label}</label>;
 
   const datePicker = (
@@ -65,17 +68,23 @@ function CommonInputField({
         (setValue as (value: React.SetStateAction<Date | null>) => void)(date)
       }
       placeholderText={placeHolder}
-      dateFormat="dd/MM/yyyy"
+      dateFormat={withTime ? "dd/MM/yyyy HH:mm" : "dd/MM/yyyy"}
+      showTimeSelect={withTime}
+      timeFormat="HH:mm"
+      disabled={disabled}
       className={`w-full rounded-xl border-2 ${colors.input.border} ${colors.input.background} p-2 outline-none ${colors.input.focus}`}
-      isClearable
+      wrapperClassName="w-full"
+      isClearable={!disabled}
     />
   );
 
   const checkBox = (
     <label className="flex items-center gap-3 cursor-pointer w-fit">
       <input
+        id={id}
         type="checkbox"
         checked={value as boolean}
+        disabled={disabled}
         onChange={(e) =>
           (setValue as (value: React.SetStateAction<boolean>) => void)(
             e.target.checked,
@@ -98,7 +107,7 @@ function CommonInputField({
         )}
       </span>
 
-      <span className="text-sm">{strings.rememberMe.en}</span>
+      <span className="text-sm">{label}</span>
     </label>
   );
 
@@ -107,6 +116,7 @@ function CommonInputField({
       id={id}
       placeholder={placeHolder}
       value={value as string}
+      disabled={disabled}
       onChange={(e) =>
         (setValue as (value: React.SetStateAction<string>) => void)(
           e.target.value,
@@ -125,9 +135,13 @@ function CommonInputField({
       value={value as string | number}
       disabled={locked || disabled}
       onChange={(e) =>
-        (setValue as (value: React.SetStateAction<string | number>) => void)(
-          e.target.value,
-        )
+        type === "number"
+          ? (setValue as (value: React.SetStateAction<number>) => void)(
+              e.target.value === "" ? 0 : Number(e.target.value),
+            )
+          : (setValue as (value: React.SetStateAction<string>) => void)(
+              e.target.value,
+            )
       }
       onFocus={onFocus}
       onBlur={onBlur}
@@ -140,7 +154,7 @@ function CommonInputField({
     return checkBox;
   } else {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2 w-full">
         {inputLabel}
         <div className="relative inline-block w-full">
           {type === "date"

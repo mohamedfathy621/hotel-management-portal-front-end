@@ -1,62 +1,71 @@
 import { motion, AnimatePresence } from "motion/react";
+import type { ReactNode } from "react";
 import { strings } from "../string";
 import { colors } from "../color";
+
 interface CommonDialougeProps {
   sizeType?: "small" | "basic" | "medium" | "large";
   closeDialouge: () => void;
   showDialouge: boolean;
+  title?: string;
+  children?: ReactNode;
+  /** Rendered under the body, right-aligned (usually action buttons). */
+  footer?: ReactNode;
 }
-//34,30,24,14
-//15,20,35,60
+
+const widths = {
+  small: "lg:w-[25vw]",
+  basic: "lg:w-[30vw]",
+  medium: "lg:w-[40vw]",
+  large: "lg:w-[60vw]",
+};
+
+/** Modal window over the whole screen. Content scrolls inside when it is taller than 80vh. */
 function CommonDialouge({
-  sizeType,
+  sizeType = "medium",
   closeDialouge,
   showDialouge,
+  title = strings.title.en,
+  children,
+  footer,
 }: CommonDialougeProps) {
-  const dimensions = (): { width: string; margin: string } => {
-    switch (sizeType) {
-      case "small":
-        return { width: "w-[15vw]", margin: "ml-[34vw]" };
-      case "basic":
-        return { width: "w-[20vw]", margin: "ml-[30vw]" };
-      case "medium":
-        return { width: "w-[35vw]", margin: "ml-[24vw]" };
-      case "large":
-        return { width: "w-[60vw]", margin: "ml-[14vw]" };
-      default:
-        return { width: "w-[35vw]", margin: "ml-[24vw]" };
-    }
-  };
   return (
-    <div
-      className={`row-start-1 col-start-1 ${showDialouge ? `${colors.dialouge.overlay} z-10` : `${colors.dialouge.overlayHidden} z-0`} ${colors.dialouge.overlay} flex z-0 h-[calc(100vh-68px)]`}
-    >
-      <AnimatePresence>
-        {showDialouge && (
+    <AnimatePresence>
+      {showDialouge && (
+        <motion.div
+          key="dialouge-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className={`fixed inset-0 z-40 flex items-start justify-center pt-[8vh] px-4 ${colors.dialouge.overlay}`}
+        >
           <motion.div
-            key={"dialouge-window"}
+            key="dialouge-window"
             initial={{ scaleY: 0 }}
             animate={{ scaleY: 1 }}
             exit={{ scaleY: 0 }}
             transition={{ duration: 0.2 }}
+            className={`flex flex-col w-full md:w-[70vw] ${widths[sizeType]} max-h-[84vh] p-4 rounded-2xl border ${colors.dialouge.window}`}
           >
-            <div className={`mt-[10vh] ${dimensions().margin}`}>
-              <div
-                className={`fixed flex flex-col min-w-[55vw] md:min-w-[35vw] lg:min-w-0 ${dimensions().width} h-100 p-4 rounded-2xl border ${colors.dialouge.window}`}
-              >
-                <div className="flex flex-row items-center">
-                  <h1 className="text-base font-semibold mt-0.5">{strings.title.en}</h1>
-                  <i
-                    onClick={closeDialouge}
-                    className={`bx bx-x ${colors.dialouge.closeIcon} ml-auto text-xl cursor-pointer`}
-                  ></i>
-                </div>
-              </div>
+            <div className="flex flex-row items-center">
+              <h1 className="text-base font-semibold mt-0.5">{title}</h1>
+              <i
+                onClick={closeDialouge}
+                aria-label={strings.close.en}
+                className={`bx bx-x ${colors.dialouge.closeIcon} ml-auto text-xl cursor-pointer`}
+              ></i>
             </div>
+            {children && (
+              <div className="flex-1 overflow-y-auto py-4 px-1">{children}</div>
+            )}
+            {footer && (
+              <div className="flex flex-row justify-end gap-3 pt-2">{footer}</div>
+            )}
           </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 export default CommonDialouge;

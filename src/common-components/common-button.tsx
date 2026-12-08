@@ -4,7 +4,9 @@ import { colors } from "../color";
 interface CommonButtonProps {
   type: "primary" | "secondary" | "dark" | "light" | "cancel";
   children: React.ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
+  /** Native button type; use "submit" inside a <form>. Default "button". */
+  htmlType?: "button" | "submit";
   size: "full" | "basic";
   disabled?: boolean;
   style?: CSSProperties;
@@ -17,6 +19,7 @@ function CommonButton({
   size,
   disabled = false,
   style,
+  htmlType = "button",
 }: CommonButtonProps) {
   const buttonTheme = () => {
     switch (type) {
@@ -41,6 +44,7 @@ function CommonButton({
         buttonSize +
         "  flex flex-row gap-4 items-center justify-center"
       }
+      type={htmlType}
       onClick={onClick}
       disabled={disabled}
       style={style}

@@ -27,7 +27,6 @@ export const colors = {
 
   dialouge: {
     overlay: "bg-black/40",
-    overlayHidden: "bg-transparent",
     window: "bg-white border-slate-500",
     closeIcon: "text-slate-500",
   },
@@ -83,6 +82,31 @@ export const colors = {
     background: "bg-white",
     transparent: "bg-transparent",
     desktopBackground: "lg:bg-white",
+  },
+
+  notification: {
+    success: "bg-emerald-50 border-emerald-500 text-emerald-800",
+    error: "bg-rose-50 border-rose-500 text-rose-800",
+    info: "bg-indigo-50 border-[#450693] text-[#1E104E]",
+  },
+
+  badge: {
+    success: "bg-emerald-100 text-emerald-700",
+    warning: "bg-amber-100 text-amber-700",
+    danger: "bg-rose-100 text-rose-700",
+    info: "bg-indigo-100 text-[#450693]",
+    neutral: "bg-slate-200 text-slate-700",
+  },
+
+  pageHeader: {
+    title: "text-slate-800",
+    subtitle: "text-slate-500",
+  },
+
+  form: {
+    error: "text-rose-600",
+    hint: "text-slate-500",
+    sectionTitle: "text-slate-700",
   },
 
   sideMenu: {
