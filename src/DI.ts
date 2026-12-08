@@ -28,6 +28,18 @@ import { ActivityService } from "./Logic/services/ActivityService";
 import { ActivityReservationService } from "./Logic/services/ActivityReservationService";
 import { ActivityStubService } from "./Logic/stubs/ActivityStubService";
 import { ActivityReservationStubService } from "./Logic/stubs/ActivityReservationStubService";
+import type { IAttractionService } from "./Logic/interfaces/IAttractionService";
+import { AttractionService } from "./Logic/services/AttractionService";
+import { AttractionStubService } from "./Logic/stubs/AttractionStubService";
+import type { IRestaurantService } from "./Logic/interfaces/IRestaurantService";
+import { RestaurantService } from "./Logic/services/RestaurantService";
+import { RestaurantStubService } from "./Logic/stubs/RestaurantStubService";
+import type { IMenuItemService } from "./Logic/interfaces/IMenuItemService";
+import { MenuItemService } from "./Logic/services/MenuItemService";
+import { MenuItemStubService } from "./Logic/stubs/MenuItemStubService";
+import type { IOrderService } from "./Logic/interfaces/IOrderService";
+import { OrderService } from "./Logic/services/OrderService";
+import { OrderStubService } from "./Logic/stubs/OrderStubService";
 
 /**
  * Dependency container. `ISendRequest` is always the real transport; every business
@@ -54,7 +66,11 @@ function createAppInjector() {
     .provideFactory(
       "IActivityReservationService",
       stubOrReal<IActivityReservationService>(ActivityReservationStubService, ActivityReservationService),
-    );
+    )
+    .provideFactory("IAttractionService", stubOrReal<IAttractionService>(AttractionStubService, AttractionService))
+    .provideFactory("IRestaurantService", stubOrReal<IRestaurantService>(RestaurantStubService, RestaurantService))
+    .provideFactory("IMenuItemService", stubOrReal<IMenuItemService>(MenuItemStubService, MenuItemService))
+    .provideFactory("IOrderService", stubOrReal<IOrderService>(OrderStubService, OrderService));
 }
 
 const appinjector = createAppInjector();

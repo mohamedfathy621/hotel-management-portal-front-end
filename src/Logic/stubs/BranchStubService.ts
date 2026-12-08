@@ -21,6 +21,8 @@ export class BranchStubService
         if (counts.rooms || counts.reservations || counts.restaurants) {
           conflict("Branch still has rooms, reservations or restaurants");
         }
+        // Attractions describe the branch's surroundings and go with it.
+        stubDb.attractions = stubDb.attractions.filter((a) => a.branchId !== branch.id);
       },
       expand: (branch) => ({ ...branch, _count: countsFor(branch.id) }),
     });
@@ -41,6 +43,6 @@ function countsFor(branchId: string) {
   return {
     rooms: stubDb.rooms.filter((room) => room.branchId === branchId).length,
     reservations: stubDb.reservations.filter((r) => r.branchId === branchId).length,
-    restaurants: 0,
+    restaurants: stubDb.restaurants.filter((r) => r.branchId === branchId).length,
   };
 }

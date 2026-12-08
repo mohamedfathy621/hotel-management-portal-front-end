@@ -55,7 +55,7 @@ function ActivatePage() {
         <CommonSuccessScreen
           successText={strings.accountReady.en}
           redirectText={strings.goToPortal.en}
-          redirectUrl="/guest"
+          redirectUrl="/guest/home"
         />
       </div>
     );

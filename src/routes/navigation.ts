@@ -20,12 +20,17 @@ export const staffLinks: AppLink[] = [
     icon: "bx bx-swim",
     subLinks: [{ url: "/activities/bookings", name: strings.activityBookings.en, icon: "bx bx-calendar-event" }],
   },
+  { url: "/restaurants", name: strings.restaurants.en, icon: "bx bxs-food-menu" },
+  { url: "/orders", name: strings.orders.en, icon: "bx bxs-receipt" },
+  { url: "/attractions", name: strings.attractions.en, icon: "bx bxs-map-alt" },
   { url: "/users", name: strings.users.en, icon: "bx bxs-user-account", roles: ["ADMIN"] },
 ];
 
 /** Side menu of the guest portal. */
 export const guestLinks: AppLink[] = [
-  { url: "/guest", name: strings.myStay.en, icon: "bx bxs-home-heart" },
+  { url: "/guest/home", name: strings.myStay.en, icon: "bx bxs-home-heart" },
+  { url: "/guest/restaurants", name: strings.restaurants.en, icon: "bx bxs-food-menu" },
+  { url: "/guest/attractions", name: strings.attractions.en, icon: "bx bxs-map-alt" },
 ];
 
 export function linksForRole(links: AppLink[], role: Role): CommonNavaigationLink[] {
@@ -36,5 +41,5 @@ export function linksForRole(links: AppLink[], role: Role): CommonNavaigationLin
 
 /** Landing page after login. */
 export function homeForRole(role: Role): string {
-  return role === "CLIENT" ? "/guest" : "/dashboard";
+  return role === "CLIENT" ? "/guest/home" : "/dashboard";
 }

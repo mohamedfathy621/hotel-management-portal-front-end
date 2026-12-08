@@ -10,7 +10,7 @@ function GuestHomePage() {
   const user = useAppSelector((state) => state.auth.user);
   const navigate = useNavigate();
   if (!user) return null;
-  const links = linksForRole(guestLinks, user.role).filter((link) => link.url !== "/guest");
+  const links = linksForRole(guestLinks, user.role).filter((link) => link.url !== "/guest/home");
 
   return (
     <>

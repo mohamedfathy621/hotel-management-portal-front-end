@@ -111,6 +111,11 @@ export const colors = {
     danger: "text-rose-600 hover:bg-rose-100",
   },
 
+  quantity: {
+    container: "border-slate-300 divide-slate-200 bg-white",
+    active: "text-[#1E104E]",
+  },
+
   card: {
     container: "bg-white border-slate-300",
     hover: "hover:border-[#450693] hover:bg-indigo-50",

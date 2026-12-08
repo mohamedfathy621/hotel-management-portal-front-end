@@ -14,6 +14,12 @@ import ReservationsPage from "../pages/staff/reservations-page";
 import ClientsPage from "../pages/staff/clients-page";
 import ActivitiesPage from "../pages/staff/activities-page";
 import ActivityBookingsPage from "../pages/staff/activity-bookings-page";
+import RestaurantsPage from "../pages/staff/restaurants-page";
+import RestaurantMenuPage from "../pages/staff/restaurant-menu-page";
+import OrdersPage from "../pages/staff/orders-page";
+import AttractionsPage from "../pages/staff/attractions-page";
+import GuestAttractionsPage from "../pages/guest/guest-attractions-page";
+import GuestRestaurantsPage from "../pages/guest/guest-restaurants-page";
 import GuestHomePage from "../pages/guest/guest-home-page";
 import NotFoundPage from "../pages/not-found-page";
 
@@ -53,6 +59,10 @@ function AppRoutes() {
         <Route path="/clients" element={<ClientsPage />} />
         <Route path="/activities" element={<ActivitiesPage />} />
         <Route path="/activities/bookings" element={<ActivityBookingsPage />} />
+        <Route path="/restaurants" element={<RestaurantsPage />} />
+        <Route path="/restaurants/:id" element={<RestaurantMenuPage />} />
+        <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/attractions" element={<AttractionsPage />} />
         <Route
           path="/users"
           element={
@@ -70,7 +80,10 @@ function AppRoutes() {
           </RequireAuth>
         }
       >
-        <Route path="/guest" element={<GuestHomePage />} />
+        <Route path="/guest" element={<Navigate to="/guest/home" replace />} />
+        <Route path="/guest/home" element={<GuestHomePage />} />
+        <Route path="/guest/restaurants" element={<GuestRestaurantsPage />} />
+        <Route path="/guest/attractions" element={<GuestAttractionsPage />} />
       </Route>
 
       <Route path="/" element={<HomeRedirect />} />

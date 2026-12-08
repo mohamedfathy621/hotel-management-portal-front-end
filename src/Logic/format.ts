@@ -63,3 +63,16 @@ export const roomTypeOptions = ROOM_TYPES.map((type) => ({ id: type, name: roomT
 export function nightsBetween(from: string, to: string): number {
   return Math.max(0, Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000));
 }
+
+/** "2× Koshary, 1× Mint tea" from order item details (null = deleted item). */
+export function summarizeOrderItems(details: ({ id: string; name: string } | null)[] | undefined): string {
+  if (!details?.length) return "—";
+  const counts = new Map<string, { name: string; count: number }>();
+  details.forEach((detail) => {
+    const key = detail?.id ?? "deleted";
+    const entry = counts.get(key) ?? { name: detail?.name ?? strings.deletedItem.en, count: 0 };
+    entry.count += 1;
+    counts.set(key, entry);
+  });
+  return [...counts.values()].map(({ name, count }) => `${count}× ${name}`).join(", ");
+}

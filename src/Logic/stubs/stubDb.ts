@@ -1,6 +1,7 @@
 import type { User } from "../../Models/Auth";
 import type { Branch, Client, Reservation, Room } from "../../Models/Portal";
 import type { Activity, ActivityReservation } from "../../Models/Activities";
+import type { Attraction, MenuItem, Order, Restaurant } from "../../Models/Dining";
 import { daysFromNow } from "./stubUtils";
 
 /**
@@ -26,6 +27,13 @@ export const STUB_IDS = {
   activityDiving: "50000000-0000-4000-8000-000000000001",
   activitySpa: "50000000-0000-4000-8000-000000000002",
   activityTour: "50000000-0000-4000-8000-000000000003",
+  restaurantNile: "60000000-0000-4000-8000-000000000001",
+  restaurantSea: "60000000-0000-4000-8000-000000000002",
+  itemKoshary: "61000000-0000-4000-8000-000000000001",
+  itemMolokhia: "61000000-0000-4000-8000-000000000002",
+  itemTea: "61000000-0000-4000-8000-000000000003",
+  itemFish: "61000000-0000-4000-8000-000000000004",
+  itemSalad: "61000000-0000-4000-8000-000000000005",
   room101: "40000000-0000-4000-8000-000000000101",
   room102: "40000000-0000-4000-8000-000000000102",
   room201: "40000000-0000-4000-8000-000000000201",
@@ -62,6 +70,10 @@ function client(id: string, name: string, phone: string, email: string): Client 
 
 function reservation(id: string, clientId: string, branchId: string, fromDay: number, toDay: number, discount: number | null): Reservation {
   return { id, clientId, branchId, dateFrom: daysFromNow(fromDay), dateTo: daysFromNow(toDay), discount, createdAt: created, updatedAt: created };
+}
+
+function item(id: string, name: string, description: string, price: string, restaurantId: string): MenuItem {
+  return { id, name, description, price, restaurantId, createdAt: created, updatedAt: created };
 }
 
 export const stubDb = {
@@ -113,6 +125,30 @@ export const stubDb = {
     { id: "51000000-0000-4000-8000-000000000001", date: daysFromNow(1), clientId: STUB_IDS.clientGuest, activityId: STUB_IDS.activityTour, totalPersons: 2, price: 1300, discount: null, createdAt: created, updatedAt: created },
     { id: "51000000-0000-4000-8000-000000000002", date: daysFromNow(5), clientId: STUB_IDS.clientSara, activityId: STUB_IDS.activitySpa, totalPersons: 1, price: 800, discount: 15, createdAt: created, updatedAt: created },
   ] as ActivityReservation[],
+
+  restaurants: [
+    { id: STUB_IDS.restaurantNile, name: "Nile Terrace", branchId: STUB_IDS.branchCairo, createdAt: created, updatedAt: created },
+    { id: STUB_IDS.restaurantSea, name: "Sea Breeze Grill", branchId: STUB_IDS.branchAlex, createdAt: created, updatedAt: created },
+  ] as Restaurant[],
+
+  menuItems: [
+    item(STUB_IDS.itemKoshary, "Koshary", "Rice, lentils, pasta and spicy tomato sauce.", "85.00", STUB_IDS.restaurantNile),
+    item(STUB_IDS.itemMolokhia, "Molokhia with chicken", "Jute leaf stew served with rice.", "160.00", STUB_IDS.restaurantNile),
+    item(STUB_IDS.itemTea, "Mint tea", "Fresh mint, black tea.", "35.00", STUB_IDS.restaurantNile),
+    item(STUB_IDS.itemFish, "Grilled sea bass", "Catch of the day with tahini.", "320.00", STUB_IDS.restaurantSea),
+    item(STUB_IDS.itemSalad, "Fattoush", "Crispy bread salad with sumac.", "95.00", STUB_IDS.restaurantSea),
+  ] as MenuItem[],
+
+  orders: [
+    { id: "62000000-0000-4000-8000-000000000001", restaurantId: STUB_IDS.restaurantNile, items: [STUB_IDS.itemKoshary, STUB_IDS.itemKoshary, STUB_IDS.itemTea], totalPrice: 205, date: daysFromNow(-1), createdAt: created, updatedAt: created },
+    { id: "62000000-0000-4000-8000-000000000002", restaurantId: STUB_IDS.restaurantSea, items: [STUB_IDS.itemFish, STUB_IDS.itemSalad], totalPrice: 415, date: daysFromNow(0), createdAt: created, updatedAt: created },
+  ] as Order[],
+
+  attractions: [
+    { id: "70000000-0000-4000-8000-000000000001", name: "Egyptian Museum", description: "Home of Tutankhamun's treasures.", location: "Tahrir Square", distance: "3 km", branchId: STUB_IDS.branchCairo, createdAt: created, updatedAt: created },
+    { id: "70000000-0000-4000-8000-000000000002", name: "Khan el-Khalili", description: "Historic bazaar with cafés and crafts.", location: "Islamic Cairo", distance: "5 km", branchId: STUB_IDS.branchCairo, createdAt: created, updatedAt: created },
+    { id: "70000000-0000-4000-8000-000000000003", name: "Bibliotheca Alexandrina", description: "Modern library and cultural center.", location: "Shatby", distance: "6 km", branchId: STUB_IDS.branchAlex, createdAt: created, updatedAt: created },
+  ] as Attraction[],
 };
 
 // Room assignments of the seeded reservations.

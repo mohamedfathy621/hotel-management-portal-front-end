@@ -62,3 +62,26 @@ export function useActivityOptions(key = "activities") {
   );
   return data ?? [];
 }
+
+const restaurantService = appinjector.resolve("IRestaurantService");
+
+/** Up to 100 restaurants as options. */
+export function useRestaurantOptions(key = "restaurants") {
+  const { data } = useAsyncData<DropDownOption[]>(
+    () =>
+      restaurantService
+        .list({ limit: 100 })
+        .then((result) => result.items.map((r) => ({ id: r.id, name: r.branch ? `${r.name} · ${r.branch.name}` : r.name }))),
+    key,
+  );
+  return data ?? [];
+}
+
+/** The menu of a restaurant (empty when no id). */
+export function useRestaurantMenu(restaurantId: string | null | undefined) {
+  const { data, loading } = useAsyncData(
+    () => (restaurantId ? restaurantService.getById(restaurantId).then((r) => r.items ?? []) : Promise.resolve([])),
+    `menu-${restaurantId ?? ""}`,
+  );
+  return { items: data ?? [], loading };
+}
