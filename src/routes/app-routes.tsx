@@ -8,6 +8,8 @@ import LoginPage from "../pages/auth/login-page";
 import ActivatePage from "../pages/auth/activate-page";
 import DashboardPage from "../pages/staff/dashboard-page";
 import UsersPage from "../pages/staff/users-page";
+import BranchesPage from "../pages/staff/branches-page";
+import RoomsPage from "../pages/staff/rooms-page";
 import GuestHomePage from "../pages/guest/guest-home-page";
 import NotFoundPage from "../pages/not-found-page";
 
@@ -41,6 +43,8 @@ function AppRoutes() {
         }
       >
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/branches" element={<BranchesPage />} />
+        <Route path="/rooms" element={<RoomsPage />} />
         <Route
           path="/users"
           element={

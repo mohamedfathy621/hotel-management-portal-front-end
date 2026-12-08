@@ -10,6 +10,12 @@ import { ClientAccessService } from "./Logic/services/ClientAccessService";
 import { AuthStubService } from "./Logic/stubs/AuthStubService";
 import { UserStubService } from "./Logic/stubs/UserStubService";
 import { ClientAccessStubService } from "./Logic/stubs/ClientAccessStubService";
+import type { IBranchService } from "./Logic/interfaces/IBranchService";
+import type { IRoomService } from "./Logic/interfaces/IRoomService";
+import { BranchService } from "./Logic/services/BranchService";
+import { RoomService } from "./Logic/services/RoomService";
+import { BranchStubService } from "./Logic/stubs/BranchStubService";
+import { RoomStubService } from "./Logic/stubs/RoomStubService";
 
 /**
  * Dependency container. `ISendRequest` is always the real transport; every business
@@ -24,7 +30,9 @@ function createAppInjector() {
     .provideFactory(
       "IClientAccessService",
       stubOrReal<IClientAccessService>(ClientAccessStubService, ClientAccessService),
-    );
+    )
+    .provideFactory("IBranchService", stubOrReal<IBranchService>(BranchStubService, BranchService))
+    .provideFactory("IRoomService", stubOrReal<IRoomService>(RoomStubService, RoomService));
 }
 
 const appinjector = createAppInjector();

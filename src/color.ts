@@ -105,6 +105,12 @@ export const colors = {
     subtitle: "text-slate-500",
   },
 
+  iconButton: {
+    default: "text-slate-600 hover:bg-slate-200",
+    primary: "text-[#450693] hover:bg-indigo-100",
+    danger: "text-rose-600 hover:bg-rose-100",
+  },
+
   card: {
     container: "bg-white border-slate-300",
     hover: "hover:border-[#450693] hover:bg-indigo-50",

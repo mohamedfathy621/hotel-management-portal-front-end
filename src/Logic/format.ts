@@ -1,4 +1,5 @@
 import type { Role } from "../Models/Auth";
+import { ROOM_TYPES, type RoomType } from "../Models/Portal";
 import { strings } from "../string";
 
 /** "08/12/2026" (locale date) or "—". */
@@ -46,3 +47,14 @@ export function toDateInput(date: Date | null): string | undefined {
 export function fromIso(value: string | null | undefined): Date | null {
   return value ? new Date(value) : null;
 }
+
+export function roomTypeLabel(type: RoomType): string {
+  return {
+    studio: strings.roomTypeStudio.en,
+    double: strings.roomTypeDouble.en,
+    king: strings.roomTypeKing.en,
+    penthouse: strings.roomTypePenthouse.en,
+  }[type];
+}
+
+export const roomTypeOptions = ROOM_TYPES.map((type) => ({ id: type, name: roomTypeLabel(type) }));

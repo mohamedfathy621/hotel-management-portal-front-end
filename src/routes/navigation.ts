@@ -10,6 +10,8 @@ export interface AppLink extends CommonNavaigationLink {
 /** Side menu of the staff portal. Each feature adds its entry here. */
 export const staffLinks: AppLink[] = [
   { url: "/dashboard", name: strings.dashboard.en, icon: "bx bxs-dashboard" },
+  { url: "/branches", name: strings.branches.en, icon: "bx bxs-buildings" },
+  { url: "/rooms", name: strings.rooms.en, icon: "bx bxs-bed" },
   { url: "/users", name: strings.users.en, icon: "bx bxs-user-account", roles: ["ADMIN"] },
 ];
 
