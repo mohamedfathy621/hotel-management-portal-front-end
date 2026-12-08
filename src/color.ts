@@ -116,6 +116,16 @@ export const colors = {
     active: "text-[#1E104E]",
   },
 
+  chat: {
+    panel: "bg-white border-slate-300",
+    divider: "border-slate-200",
+    mine: "bg-[#1E104E] text-white",
+    theirs: "bg-slate-100 text-slate-800",
+    meta: "text-slate-400",
+    item: "hover:bg-slate-100",
+    itemSelected: "bg-indigo-50 border-l-4 border-[#450693]",
+  },
+
   card: {
     container: "bg-white border-slate-300",
     hover: "hover:border-[#450693] hover:bg-indigo-50",

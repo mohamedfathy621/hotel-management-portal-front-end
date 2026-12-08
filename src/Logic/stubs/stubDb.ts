@@ -2,6 +2,7 @@ import type { User } from "../../Models/Auth";
 import type { Branch, Client, Reservation, Room } from "../../Models/Portal";
 import type { Activity, ActivityReservation } from "../../Models/Activities";
 import type { Attraction, MenuItem, Order, Restaurant } from "../../Models/Dining";
+import type { ChatSenderType, RoomServiceStatus } from "../../Models/Live";
 import { daysFromNow } from "./stubUtils";
 
 /**
@@ -41,6 +42,43 @@ export const STUB_IDS = {
 };
 
 export type StubUser = User & { password: string };
+
+/** Stored rows (relations are added by the stub services). */
+export interface StubRoomServiceRequest {
+  id: string;
+  clientId: string;
+  reservationId: string | null;
+  roomId: string | null;
+  message: string;
+  status: RoomServiceStatus;
+  resolvedById: string | null;
+  resolutionNote: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StubConversation {
+  id: string;
+  clientId: string;
+  staffId: string;
+  lastMessageAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StubChatMessage {
+  id: string;
+  conversationId: string;
+  senderId: string | null;
+  senderType: ChatSenderType;
+  body: string;
+  createdAt: string;
+}
+
+function minutesAgo(minutes: number): string {
+  return new Date(Date.now() - minutes * 60_000).toISOString();
+}
 
 const created = daysFromNow(-30);
 
@@ -149,6 +187,22 @@ export const stubDb = {
     { id: "70000000-0000-4000-8000-000000000002", name: "Khan el-Khalili", description: "Historic bazaar with cafés and crafts.", location: "Islamic Cairo", distance: "5 km", branchId: STUB_IDS.branchCairo, createdAt: created, updatedAt: created },
     { id: "70000000-0000-4000-8000-000000000003", name: "Bibliotheca Alexandrina", description: "Modern library and cultural center.", location: "Shatby", distance: "6 km", branchId: STUB_IDS.branchAlex, createdAt: created, updatedAt: created },
   ] as Attraction[],
+
+  roomServiceRequests: [
+    { id: "80000000-0000-4000-8000-000000000001", clientId: STUB_IDS.clientGuest, reservationId: STUB_IDS.reservationGuest, roomId: STUB_IDS.room201, message: "Could we get two extra towels, please?", status: "PENDING", resolvedById: null, resolutionNote: null, resolvedAt: null, createdAt: minutesAgo(20), updatedAt: minutesAgo(20) },
+    { id: "80000000-0000-4000-8000-000000000002", clientId: STUB_IDS.clientGuest, reservationId: STUB_IDS.reservationGuest, roomId: STUB_IDS.room201, message: "The AC remote isn't working.", status: "RESOLVED", resolvedById: STUB_IDS.staff, resolutionNote: "Batteries replaced.", resolvedAt: minutesAgo(900), createdAt: minutesAgo(960), updatedAt: minutesAgo(900) },
+  ] as StubRoomServiceRequest[],
+
+  conversations: [
+    { id: "90000000-0000-4000-8000-000000000001", clientId: STUB_IDS.clientGuest, staffId: STUB_IDS.admin, lastMessageAt: minutesAgo(5), createdAt: minutesAgo(60), updatedAt: minutesAgo(5) },
+    { id: "90000000-0000-4000-8000-000000000002", clientId: STUB_IDS.clientGuest, staffId: STUB_IDS.staff, lastMessageAt: minutesAgo(300), createdAt: minutesAgo(300), updatedAt: minutesAgo(300) },
+  ] as StubConversation[],
+
+  chatMessages: [
+    { id: "91000000-0000-4000-8000-000000000001", conversationId: "90000000-0000-4000-8000-000000000001", senderId: STUB_IDS.admin, senderType: "STAFF", body: "Welcome to Nile View! Let us know if you need anything.", createdAt: minutesAgo(60) },
+    { id: "91000000-0000-4000-8000-000000000002", conversationId: "90000000-0000-4000-8000-000000000001", senderId: STUB_IDS.guestUser, senderType: "CLIENT", body: "Thank you! Is late checkout possible on Friday?", createdAt: minutesAgo(5) },
+    { id: "91000000-0000-4000-8000-000000000003", conversationId: "90000000-0000-4000-8000-000000000002", senderId: STUB_IDS.staff, senderType: "STAFF", body: "Your airport transfer is booked for 9:00.", createdAt: minutesAgo(300) },
+  ] as StubChatMessage[],
 };
 
 // Room assignments of the seeded reservations.

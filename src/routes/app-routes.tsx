@@ -23,6 +23,10 @@ import GuestRestaurantsPage from "../pages/guest/guest-restaurants-page";
 import FormsPage from "../pages/staff/forms-page";
 import FormSubmissionsPage from "../pages/staff/form-submissions-page";
 import GuestFormsPage from "../pages/guest/guest-forms-page";
+import RoomServicePage from "../pages/staff/room-service-page";
+import AnnouncementsPage from "../pages/staff/announcements-page";
+import GuestRoomServicePage from "../pages/guest/guest-room-service-page";
+import ChatWorkspace from "../pages/shared/chat-workspace";
 import GuestHomePage from "../pages/guest/guest-home-page";
 import NotFoundPage from "../pages/not-found-page";
 
@@ -56,6 +60,9 @@ function AppRoutes() {
         }
       >
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/room-service" element={<RoomServicePage />} />
+        <Route path="/chats" element={<ChatWorkspace />} />
+        <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/branches" element={<BranchesPage />} />
         <Route path="/rooms" element={<RoomsPage />} />
         <Route path="/reservations" element={<ReservationsPage />} />
@@ -87,6 +94,8 @@ function AppRoutes() {
       >
         <Route path="/guest" element={<Navigate to="/guest/home" replace />} />
         <Route path="/guest/home" element={<GuestHomePage />} />
+        <Route path="/guest/room-service" element={<GuestRoomServicePage />} />
+        <Route path="/guest/chats" element={<ChatWorkspace />} />
         <Route path="/guest/restaurants" element={<GuestRestaurantsPage />} />
         <Route path="/guest/attractions" element={<GuestAttractionsPage />} />
         <Route path="/guest/forms" element={<GuestFormsPage />} />

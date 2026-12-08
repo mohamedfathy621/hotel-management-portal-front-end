@@ -46,6 +46,19 @@ import { FormService } from "./Logic/services/FormService";
 import { ClientFormService } from "./Logic/services/ClientFormService";
 import { FormStubService } from "./Logic/stubs/FormStubService";
 import { ClientFormStubService } from "./Logic/stubs/ClientFormStubService";
+import type { IRoomServiceService } from "./Logic/interfaces/IRoomServiceService";
+import type { IChatService } from "./Logic/interfaces/IChatService";
+import type { IAnnouncementService } from "./Logic/interfaces/IAnnouncementService";
+import type { ISocketClient } from "./Logic/interfaces/ISocketClient";
+import { RoomServiceService } from "./Logic/services/RoomServiceService";
+import { ChatService } from "./Logic/services/ChatService";
+import { AnnouncementService } from "./Logic/services/AnnouncementService";
+import { SocketClient } from "./Logic/services/SocketClient";
+import { RoomServiceStubService } from "./Logic/stubs/RoomServiceStubService";
+import { ChatStubService } from "./Logic/stubs/ChatStubService";
+import { AnnouncementStubService } from "./Logic/stubs/AnnouncementStubService";
+import { SocketStubClient } from "./Logic/stubs/SocketStubClient";
+import { USE_STUBS } from "./Logic/config";
 
 /**
  * Dependency container. `ISendRequest` is always the real transport; every business
@@ -78,7 +91,12 @@ function createAppInjector() {
     .provideFactory("IMenuItemService", stubOrReal<IMenuItemService>(MenuItemStubService, MenuItemService))
     .provideFactory("IOrderService", stubOrReal<IOrderService>(OrderStubService, OrderService))
     .provideFactory("IFormService", stubOrReal<IFormService>(FormStubService, FormService))
-    .provideFactory("IClientFormService", stubOrReal<IClientFormService>(ClientFormStubService, ClientFormService));
+    .provideFactory("IClientFormService", stubOrReal<IClientFormService>(ClientFormStubService, ClientFormService))
+    .provideFactory("IRoomServiceService", stubOrReal<IRoomServiceService>(RoomServiceStubService, RoomServiceService))
+    .provideFactory("IChatService", stubOrReal<IChatService>(ChatStubService, ChatService))
+    .provideFactory("IAnnouncementService", stubOrReal<IAnnouncementService>(AnnouncementStubService, AnnouncementService))
+    // Live events (not HTTP): real socket.io client, or the stub event bus.
+    .provideFactory("ISocketClient", (): ISocketClient => (USE_STUBS ? new SocketStubClient() : new SocketClient()));
 }
 
 const appinjector = createAppInjector();

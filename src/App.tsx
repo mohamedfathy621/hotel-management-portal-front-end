@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import AppRoutes from "./routes/app-routes";
 import NotificationsHost from "./containers/notifications-host";
+import LiveConnection from "./containers/live-connection";
 import { useAppDispatch } from "./hooks";
 import { clearUser, setUser } from "./interface-slices/auth-slice";
 import { pushNotification } from "./interface-slices/notification-slice";
@@ -44,6 +45,7 @@ function App() {
     <>
       <AppRoutes />
       <NotificationsHost />
+      <LiveConnection />
     </>
   );
 }
