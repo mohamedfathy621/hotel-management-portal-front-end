@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import CommonButton from "./common-button";
 import CommonInputField from "./common-input-field";
 import { strings } from "../string";
@@ -10,6 +10,8 @@ interface LoginFormProps {
   /** Error message shown above the button. */
   error?: string | null;
   title?: string;
+  /** Extra content under the button (hints, links). */
+  footer?: ReactNode;
 }
 
 /** Full-page login card (logo, email, password, submit). Enter submits. */
@@ -18,6 +20,7 @@ function LoginForm({
   loading = false,
   error = null,
   title = strings.loginTitle.en,
+  footer,
 }: LoginFormProps) {
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
@@ -61,6 +64,7 @@ function LoginForm({
         >
           {loading ? strings.pleaseWait.en : strings.login.en}
         </CommonButton>
+        {footer}
       </form>
     </div>
   );

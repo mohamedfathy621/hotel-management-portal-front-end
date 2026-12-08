@@ -20,9 +20,9 @@ function SideMenu({ hideSideMenu, links, animated }: SideMenuProps) {
           animate={{ x: 0 }}
           exit={{ x: "-100%" }}
           transition={{ duration: 0.2 }}
-          className="fixed lg:static"
+          className="fixed z-30 lg:static"
         >
-          <div className={`flex w-70 flex-col py-6 px-4 gap-4 ${colors.sideMenu.background} h-screen font-['Poppins'] shrink-0`}>
+          <div className={`flex w-70 flex-col py-6 px-4 gap-4 ${colors.sideMenu.background} h-screen overflow-y-auto font-['Poppins'] shrink-0`}>
             <img
               src="/horizontalWhite.png"
               className="mb-8 scale-y-80"

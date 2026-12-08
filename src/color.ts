@@ -79,6 +79,8 @@ export const colors = {
   },
 
   navBar: {
+    userName: "text-slate-800",
+    userRole: "text-slate-500",
     background: "bg-white",
     transparent: "bg-transparent",
     desktopBackground: "lg:bg-white",
@@ -101,6 +103,14 @@ export const colors = {
   pageHeader: {
     title: "text-slate-800",
     subtitle: "text-slate-500",
+  },
+
+  card: {
+    container: "bg-white border-slate-300",
+    hover: "hover:border-[#450693] hover:bg-indigo-50",
+    icon: "text-[#450693]",
+    title: "text-slate-700",
+    value: "text-[#1E104E]",
   },
 
   form: {

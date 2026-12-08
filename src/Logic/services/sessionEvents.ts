@@ -9,7 +9,9 @@ const listeners = new Set<Listener>();
 export const sessionEvents = {
   onExpired(listener: Listener): () => void {
     listeners.add(listener);
-    return () => listeners.delete(listener);
+    return () => {
+      listeners.delete(listener);
+    };
   },
   emitExpired() {
     listeners.forEach((listener) => listener());

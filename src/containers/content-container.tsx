@@ -14,7 +14,7 @@ function ContentContainer({
 }: ContentContainerProps) {
   return (
     <div
-      className={`w-full h-full min-h-screen ${dimTheLights ? `${colors.contentContainer.dim} lg:bg-linear-to-b ${colors.contentContainer.gradient}` : `bg-linear-to-b ${colors.contentContainer.gradient}`}`}
+      className={`w-full min-w-0 h-full min-h-screen ${dimTheLights ? `${colors.contentContainer.dim} lg:bg-linear-to-b ${colors.contentContainer.gradient}` : `bg-linear-to-b ${colors.contentContainer.gradient}`}`}
       onClick={onClick}
     >
       {children}
