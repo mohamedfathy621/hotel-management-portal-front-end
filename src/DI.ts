@@ -1,17 +1,17 @@
 import { createInjector } from "typed-inject";
 import Axios from "./Logic/services/Axios";
-import { TestRequest } from "./Logic/services/testRequests";
 
-class DIcontainer {
-  public Injector;
-
-  constructor() {
-    this.Injector = createInjector()
-      .provideClass("ISendRequest", Axios)
-      .provideClass("ITestRequest", TestRequest);
-  }
+/**
+ * Dependency container. `ISendRequest` is always the real transport; every business
+ * service is registered with `stubOrReal(...)` (see Logic/services/serviceFactory.ts)
+ * so VITE_USE_STUBS switches the whole app to dummy data.
+ */
+function createAppInjector() {
+  return createInjector().provideClass("ISendRequest", Axios);
 }
 
-const appinjector = new DIcontainer().Injector;
+const appinjector = createAppInjector();
+
+export type AppInjector = typeof appinjector;
 
 export default appinjector;
