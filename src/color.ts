@@ -1,0 +1,94 @@
+// Central color tokens for all components.
+//
+// NOTE: Tailwind generates CSS by scanning source files for complete class
+// names, so every value here must stay a full literal class string
+// (e.g. "bg-[#1E104E]"). Never build these from pieces like `bg-[${hex}]`.
+//
+// Brand colors: primary #1E104E, secondary #450693.
+
+export const colors = {
+  spinner: {
+    track: "border-gray-300",
+    indicator: "border-t-[#1E104E]",
+    text: "text-gray-500",
+  },
+
+  button: {
+    primary:
+      "bg-[#1E104E] text-white hover:text-[#1E104E] hover:bg-white hover:border-[#1E104E] disabled:hover:bg-[#1E104E] disabled:hover:text-white",
+    secondary:
+      "bg-[#450693] text-white hover:text-[#450693] hover:bg-white hover:border-[#450693] disabled:hover:bg-[#450693] disabled:hover:text-white",
+    dark: "bg-black text-white hover:text-black hover:bg-white hover:border-black disabled:hover:bg-black disabled:hover:text-white",
+    cancel:
+      "bg-rose-600 text-white hover:text-rose-600 hover:bg-white hover:border-rose-600 disabled:hover:bg-rose-600 disabled:hover:text-white disabled:hover:border-current",
+    light:
+      "bg-white text-[#450693] hover:text-black hover:bg-white hover:border-black disabled:hover:text-[#450693] disabled:hover:border-current",
+  },
+
+  dialouge: {
+    overlay: "bg-black/40",
+    overlayHidden: "bg-transparent",
+    window: "bg-white border-slate-500",
+    closeIcon: "text-slate-500",
+  },
+
+  input: {
+    background: "bg-white",
+    lockedBackground: "bg-black/30",
+    border: "border-gray-300",
+    focus: "focus:border-[#1E104E]",
+    focusWithin: "focus-within:border-[#1E104E]",
+    icon: "text-gray-500",
+    checkbox: "border-[#1E104E] bg-white peer-checked:bg-[#1E104E]",
+    checkMarkStroke: "white",
+  },
+
+  dropDown: {
+    menu: "border-slate-500 bg-white",
+    emptyText: "text-slate-600",
+    optionHover: "hover:bg-slate-300",
+  },
+
+  successScreen: {
+    title: "text-[#1E104E]",
+  },
+
+  loginForm: {
+    title: "text-slate-700",
+  },
+
+  contentContainer: {
+    dim: "bg-black/50",
+    gradient: "from-[#F8FAFC] to-[#EFF6FF]",
+  },
+
+  dataTable: {
+    container: "bg-white border-slate-600",
+    error: "text-rose-600",
+    title: "text-slate-800",
+    emptyText: "text-slate-600",
+    tableBorder: "border-slate-300",
+    tableText: "text-slate-600",
+    header: "bg-slate-400",
+    divider: "divide-slate-300",
+    rowHover: "hover:bg-emerald-400",
+  },
+
+  pagination: {
+    page: "bg-slate-300 text-slate-600",
+    activePage: "bg-emerald-300 text-emerald-600",
+  },
+
+  navBar: {
+    background: "bg-white",
+    transparent: "bg-transparent",
+    desktopBackground: "lg:bg-white",
+  },
+
+  sideMenu: {
+    background: "bg-[#1E104E]",
+    option: "text-white",
+    activeOption: "bg-white text-[#1E104E]",
+    optionHover: "hover:bg-white hover:text-[#1E104E]",
+  },
+} as const;

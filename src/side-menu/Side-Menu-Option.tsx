@@ -1,5 +1,6 @@
 import type { CommonNavaigationLink } from "../Models/CommonModels";
 import { useNavigate, useMatch } from "react-router";
+import { colors } from "../color";
 
 interface SideMenuOptionProps {
   isParent: boolean;
@@ -20,7 +21,7 @@ function SideMenuOption({ isParent, link }: SideMenuOptionProps) {
   return (
     <div
       onClick={() => handleClickSideMenuItem(link.url)}
-      className={`flex flex-row gap-4 ${isCurrentPath ? "bg-white text-[#1E104E]" : "text-white"}   hover:bg-white hover:text-[#1E104E] text-base items-center cursor-pointer rounded-xl p-2.5 font-semibold transition-colors`}
+      className={`flex flex-row gap-4 ${isCurrentPath ? colors.sideMenu.activeOption : colors.sideMenu.option} ${colors.sideMenu.optionHover} text-base items-center cursor-pointer rounded-xl p-2.5 font-semibold transition-colors`}
     >
       <i className={`${link.icon} text-3xl`}></i>
       <h1 className="mt-1">{link.name}</h1>

@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import CommonButton from "./common-button";
+import { colors } from "../color";
 
 interface CommonSuccessScreenProps {
   successText: string;
@@ -15,7 +16,7 @@ function CommonSuccessScreen({
   return (
     <div className="row-start-1 col-start-1 h-full w-full  z-10 flex flex-col items-center justify-start pt-[20vh] ">
       <img src="horizontalNoBG.png" className=" w-[30vh] mr-4"></img>
-      <h1 className="text-2xl mt-10 mb-5 text-[#1E104E] font-semibold">
+      <h1 className={`text-2xl mt-10 mb-5 ${colors.successScreen.title} font-semibold`}>
         {successText}
       </h1>
       <CommonButton

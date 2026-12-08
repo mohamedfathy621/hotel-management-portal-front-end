@@ -2,6 +2,7 @@ import type { CommonNavaigationLink } from "../Models/CommonModels";
 import SideMenuOptionWrapper from "./Side-Menu-Option-Wrapper";
 import { motion, AnimatePresence } from "motion/react";
 import { strings } from "../string";
+import { colors } from "../color";
 
 interface SideMenuProps {
   hideSideMenu: boolean;
@@ -21,7 +22,7 @@ function SideMenu({ hideSideMenu, links, animated }: SideMenuProps) {
           transition={{ duration: 0.2 }}
           className="fixed lg:static"
         >
-          <div className="flex w-70 flex-col py-6 px-4 gap-4 bg-[#1E104E] h-screen font-['Poppins'] shrink-0">
+          <div className={`flex w-70 flex-col py-6 px-4 gap-4 ${colors.sideMenu.background} h-screen font-['Poppins'] shrink-0`}>
             <img
               src="/horizontalWhite.png"
               className="mb-8 scale-y-80"

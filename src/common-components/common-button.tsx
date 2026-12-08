@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { colors } from "../color";
 
 interface CommonButtonProps {
   type: "primary" | "secondary" | "dark" | "light" | "cancel";
@@ -20,15 +21,15 @@ function CommonButton({
   const buttonTheme = () => {
     switch (type) {
       case "primary":
-        return "bg-[#1E104E]  text-white py-2 px-4 rounded-2xl cursor-pointer hover:text-[#1E104E] hover:bg-white hover:border-2 hover:border-[#1E104E]  transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#1E104E] disabled:hover:text-white disabled:hover:border-0";
+        return `${colors.button.primary} py-2 px-4 rounded-2xl cursor-pointer hover:border-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-0`;
       case "secondary":
-        return "bg-[#450693]  text-white py-2 px-4 rounded-2xl cursor-pointer hover:text-[#450693] hover:bg-white hover:border-2 hover:border-[#450693]  transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#450693] disabled:hover:text-white disabled:hover:border-0";
+        return `${colors.button.secondary} py-2 px-4 rounded-2xl cursor-pointer hover:border-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-0`;
       case "dark":
-        return "bg-black  text-white py-2 px-4 rounded-2xl cursor-pointer hover:text-black hover:bg-white hover:border-2 hover:border-black  transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-black disabled:hover:text-white disabled:hover:border-0";
+        return `${colors.button.dark} py-2 px-4 rounded-2xl cursor-pointer hover:border-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-0`;
       case "cancel":
-        return " bg-rose-600  text-white border py-2 px-4 rounded-2xl cursor-pointer hover:text-rose-600 hover:bg-white hover:border-2 hover:border-rose-600  transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-rose-600 disabled:hover:text-white disabled:hover:border disabled:hover:border-current";
+        return `${colors.button.cancel} border py-2 px-4 rounded-2xl cursor-pointer hover:border-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border`;
       case "light":
-        return "bg-white  text-[#450693] border py-2 px-4 rounded-2xl cursor-pointer hover:text-black hover:bg-white hover:border-2 hover:border-black  transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-[#450693] disabled:hover:border disabled:hover:border-current";
+        return `${colors.button.light} border py-2 px-4 rounded-2xl cursor-pointer hover:border-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border`;
     }
   };
   const buttonSize = size === "full" ? "w-full" : "w-fit min-w-24";

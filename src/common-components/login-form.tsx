@@ -2,6 +2,7 @@ import { useState } from "react";
 import CommonButton from "./common-button";
 import CommonInputField from "./common-input-field";
 import { strings } from "../string";
+import { colors } from "../color";
 
 function LoginForm() {
   const [userName, setUserName] = useState<string>("");
@@ -15,7 +16,7 @@ function LoginForm() {
           className="scale-y-80 w-80 "
           alt={strings.logo.en}
         />
-        <h1 className="text-4xl text-slate-700 font-semibold mx-auto">
+        <h1 className={`text-4xl ${colors.loginForm.title} font-semibold mx-auto`}>
           {strings.loginTitle.en}
         </h1>
         <CommonInputField

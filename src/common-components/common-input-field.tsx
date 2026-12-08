@@ -2,6 +2,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import type { Dispatch, SetStateAction } from "react";
 import { strings } from "../string";
+import { colors } from "../color";
 
 interface BaseCommonInputFieldProps {
   label: string;
@@ -65,7 +66,7 @@ function CommonInputField({
       }
       placeholderText={placeHolder}
       dateFormat="dd/MM/yyyy"
-      className="w-full rounded-xl border-2 border-gray-300 bg-white p-2 outline-none focus:border-[#1E104E]"
+      className={`w-full rounded-xl border-2 ${colors.input.border} ${colors.input.background} p-2 outline-none ${colors.input.focus}`}
       isClearable
     />
   );
@@ -83,12 +84,12 @@ function CommonInputField({
         className="peer sr-only"
       />
 
-      <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#1E104E] bg-white transition-colors peer-checked:bg-[#1E104E]">
+      <span className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${colors.input.checkbox} transition-colors`}>
         {value && (
           <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5">
             <path
               d="M5 12.5L10 17L19 7"
-              stroke="white"
+              stroke={colors.input.checkMarkStroke}
               strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -112,7 +113,7 @@ function CommonInputField({
         )
       }
       rows={4}
-      className="w-full resize-y rounded-xl border-2 border-gray-300 bg-white p-3 outline-none transition-colors focus:border-[#1E104E]"
+      className={`w-full resize-y rounded-xl border-2 ${colors.input.border} ${colors.input.background} p-3 outline-none transition-colors ${colors.input.focus}`}
     />
   );
 
@@ -131,7 +132,7 @@ function CommonInputField({
       onFocus={onFocus}
       onBlur={onBlur}
       autoComplete="off"
-      className={`w-full ${locked || disabled ? "bg-black/30 border-0" : "bg-white border-2"} p-2 rounded-xl  border-gray-300  outline-none focus-within:border-[#1E104E] transition-colors`}
+      className={`w-full ${locked || disabled ? `${colors.input.lockedBackground} border-0` : `${colors.input.background} border-2`} p-2 rounded-xl ${colors.input.border} outline-none ${colors.input.focusWithin} transition-colors`}
     ></input>
   );
 
@@ -149,17 +150,17 @@ function CommonInputField({
               : plainInput}
 
           {loading && (
-            <div className="w-4 h-4 border-4 border-gray-300 border-t-[#1E104E] rounded-full animate-spin absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+            <div className={`w-4 h-4 border-4 ${colors.spinner.track} ${colors.spinner.indicator} rounded-full animate-spin absolute right-3 top-1/2 -translate-y-1/2 ${colors.spinner.text} pointer-events-none`} />
           )}
           {icon && !loading && !locked && (
             <i
-              className={`${icon} absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none`}
+              className={`${icon} absolute right-3 top-1/2 -translate-y-1/2 ${colors.input.icon} pointer-events-none`}
             />
           )}
           {locked && (
             <i
               onClick={unlock}
-              className={`bx bx-x absolute text-2xl font-bold right-3 top-1/2 -translate-y-1/2 text-gray-500 cursor-pointer`}
+              className={`bx bx-x absolute text-2xl font-bold right-3 top-1/2 -translate-y-1/2 ${colors.input.icon} cursor-pointer`}
             />
           )}
         </div>

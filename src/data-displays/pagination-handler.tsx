@@ -3,6 +3,7 @@ import type { PaginationMetaData } from "../Models/CommonModels";
 import type { PaginationAction } from "../Logic/services/paginationHelper";
 import CommonButton from "../common-components/common-button";
 import { strings } from "../string";
+import { colors } from "../color";
 
 interface PaginationHandlerProps {
   /** The pagination state from `usePagination`. */
@@ -35,8 +36,8 @@ function PaginationHandler({ pagination, dispatch }: PaginationHandlerProps) {
               key={num}
               className={`text-sm cursor-pointer hover:scale-y-110 transition-transform duration-300 ease-in-out py-1 px-2.5 ${
                 pagination.page_index !== num
-                  ? "bg-slate-300 font-normal text-slate-600"
-                  : "bg-emerald-300 font-semibold text-emerald-600"
+                  ? `${colors.pagination.page} font-normal`
+                  : `${colors.pagination.activePage} font-semibold`
               }`}
               onClick={() => {
                 dispatch({ type: "SET_PAGE", payload: num });

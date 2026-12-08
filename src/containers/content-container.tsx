@@ -1,4 +1,5 @@
 import React from "react";
+import { colors } from "../color";
 
 interface ContentContainerProps {
   children: React.ReactNode;
@@ -13,7 +14,7 @@ function ContentContainer({
 }: ContentContainerProps) {
   return (
     <div
-      className={`w-full h-full min-h-screen   ${dimTheLights ? "bg-black/50 lg:bg-linear-to-b from-[#F8FAFC] to-[#EFF6FF]" : " bg-linear-to-b from-[#F8FAFC] to-[#EFF6FF]"}`}
+      className={`w-full h-full min-h-screen ${dimTheLights ? `${colors.contentContainer.dim} lg:bg-linear-to-b ${colors.contentContainer.gradient}` : `bg-linear-to-b ${colors.contentContainer.gradient}`}`}
       onClick={onClick}
     >
       {children}

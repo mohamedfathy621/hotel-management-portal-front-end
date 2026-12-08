@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "motion/react";
 import { strings } from "../string";
+import { colors } from "../color";
 interface CommonDialougeProps {
   sizeType?: "small" | "basic" | "medium" | "large";
   closeDialouge: () => void;
@@ -28,7 +29,7 @@ function CommonDialouge({
   };
   return (
     <div
-      className={`row-start-1 col-start-1 ${showDialouge ? "bg-black/40 z-10" : "bg-transparent z-0"}  bg-black/40 flex z-0 h-[calc(100vh-68px)]`}
+      className={`row-start-1 col-start-1 ${showDialouge ? `${colors.dialouge.overlay} z-10` : `${colors.dialouge.overlayHidden} z-0`} ${colors.dialouge.overlay} flex z-0 h-[calc(100vh-68px)]`}
     >
       <AnimatePresence>
         {showDialouge && (
@@ -41,13 +42,13 @@ function CommonDialouge({
           >
             <div className={`mt-[10vh] ${dimensions().margin}`}>
               <div
-                className={`fixed flex flex-col min-w-[55vw] md:min-w-[35vw] lg:min-w-0 ${dimensions().width} h-100 p-4 rounded-2xl bg-white border border-slate-500`}
+                className={`fixed flex flex-col min-w-[55vw] md:min-w-[35vw] lg:min-w-0 ${dimensions().width} h-100 p-4 rounded-2xl border ${colors.dialouge.window}`}
               >
                 <div className="flex flex-row items-center">
                   <h1 className="text-base font-semibold mt-0.5">{strings.title.en}</h1>
                   <i
                     onClick={closeDialouge}
-                    className="bx bx-x text-slate-500 ml-auto text-xl cursor-pointer"
+                    className={`bx bx-x ${colors.dialouge.closeIcon} ml-auto text-xl cursor-pointer`}
                   ></i>
                 </div>
               </div>
