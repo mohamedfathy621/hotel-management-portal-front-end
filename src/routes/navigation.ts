@@ -23,6 +23,12 @@ export const staffLinks: AppLink[] = [
   { url: "/restaurants", name: strings.restaurants.en, icon: "bx bxs-food-menu" },
   { url: "/orders", name: strings.orders.en, icon: "bx bxs-receipt" },
   { url: "/attractions", name: strings.attractions.en, icon: "bx bxs-map-alt" },
+  {
+    url: "/forms",
+    name: strings.forms.en,
+    icon: "bx bxs-spreadsheet",
+    subLinks: [{ url: "/forms/submissions", name: strings.submissions.en, icon: "bx bx-list-check" }],
+  },
   { url: "/users", name: strings.users.en, icon: "bx bxs-user-account", roles: ["ADMIN"] },
 ];
 
@@ -31,6 +37,7 @@ export const guestLinks: AppLink[] = [
   { url: "/guest/home", name: strings.myStay.en, icon: "bx bxs-home-heart" },
   { url: "/guest/restaurants", name: strings.restaurants.en, icon: "bx bxs-food-menu" },
   { url: "/guest/attractions", name: strings.attractions.en, icon: "bx bxs-map-alt" },
+  { url: "/guest/forms", name: strings.feedback.en, icon: "bx bxs-message-square-edit" },
 ];
 
 export function linksForRole(links: AppLink[], role: Role): CommonNavaigationLink[] {

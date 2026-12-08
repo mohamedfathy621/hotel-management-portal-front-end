@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import PageHeader from "../../common-components/page-header";
 import CommonButton from "../../common-components/common-button";
 import CommonInputField from "../../common-components/common-input-field";
@@ -62,6 +63,7 @@ function stayStatus(reservation: Reservation) {
 
 function ReservationsPage() {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const branchOptions = useBranchOptions();
   const [branchFilter, setBranchFilter] = useState<string | null>(null);
   const [clientFilter, setClientFilter] = useState<SearchResult | null>(null);
@@ -178,6 +180,7 @@ function ReservationsPage() {
           {new Date(r.dateTo).getTime() > Date.now() && (
             <IconButton icon="bx bx-envelope" label={strings.sendGuestAccess.en} onClick={() => setInviting(r)} />
           )}
+          <IconButton icon="bx bx-message-square-detail" label={strings.guestForms.en} onClick={() => navigate(`/forms/submissions?targetId=${r.id}`)} />
           <IconButton icon="bx bx-edit" label={strings.edit.en} tone="primary" onClick={() => dialogs.openEdit(r)} />
           <IconButton icon="bx bx-trash" label={strings.delete.en} tone="danger" onClick={() => dialogs.askDelete(r)} />
         </div>

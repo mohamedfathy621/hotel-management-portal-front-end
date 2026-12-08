@@ -1,4 +1,5 @@
 import type { Role } from "../Models/Auth";
+import type { AnswerValue, Question } from "../Models/Forms";
 import { ROOM_TYPES, type RoomType } from "../Models/Portal";
 import { strings } from "../string";
 
@@ -75,4 +76,17 @@ export function summarizeOrderItems(details: ({ id: string; name: string } | nul
     counts.set(key, entry);
   });
   return [...counts.values()].map(({ name, count }) => `${count}× ${name}`).join(", ");
+}
+
+type AnswerQuestion = Pick<Question, "label" | "type" | "options">;
+
+/** Human readable value of an answer. */
+export function formatAnswer(question: AnswerQuestion | undefined, value: AnswerValue): string {
+  if (value === null || value === undefined) return "—";
+  const options = question?.options ?? [];
+  if (question?.type === "select" && typeof value === "number") return options[value] ?? String(value);
+  if (question?.type === "multiple_choices" && Array.isArray(value)) {
+    return value.map((index) => options[index] ?? String(index)).join(", ");
+  }
+  return String(value);
 }

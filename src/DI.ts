@@ -40,6 +40,12 @@ import { MenuItemStubService } from "./Logic/stubs/MenuItemStubService";
 import type { IOrderService } from "./Logic/interfaces/IOrderService";
 import { OrderService } from "./Logic/services/OrderService";
 import { OrderStubService } from "./Logic/stubs/OrderStubService";
+import type { IFormService } from "./Logic/interfaces/IFormService";
+import type { IClientFormService } from "./Logic/interfaces/IClientFormService";
+import { FormService } from "./Logic/services/FormService";
+import { ClientFormService } from "./Logic/services/ClientFormService";
+import { FormStubService } from "./Logic/stubs/FormStubService";
+import { ClientFormStubService } from "./Logic/stubs/ClientFormStubService";
 
 /**
  * Dependency container. `ISendRequest` is always the real transport; every business
@@ -70,7 +76,9 @@ function createAppInjector() {
     .provideFactory("IAttractionService", stubOrReal<IAttractionService>(AttractionStubService, AttractionService))
     .provideFactory("IRestaurantService", stubOrReal<IRestaurantService>(RestaurantStubService, RestaurantService))
     .provideFactory("IMenuItemService", stubOrReal<IMenuItemService>(MenuItemStubService, MenuItemService))
-    .provideFactory("IOrderService", stubOrReal<IOrderService>(OrderStubService, OrderService));
+    .provideFactory("IOrderService", stubOrReal<IOrderService>(OrderStubService, OrderService))
+    .provideFactory("IFormService", stubOrReal<IFormService>(FormStubService, FormService))
+    .provideFactory("IClientFormService", stubOrReal<IClientFormService>(ClientFormStubService, ClientFormService));
 }
 
 const appinjector = createAppInjector();

@@ -20,6 +20,9 @@ import OrdersPage from "../pages/staff/orders-page";
 import AttractionsPage from "../pages/staff/attractions-page";
 import GuestAttractionsPage from "../pages/guest/guest-attractions-page";
 import GuestRestaurantsPage from "../pages/guest/guest-restaurants-page";
+import FormsPage from "../pages/staff/forms-page";
+import FormSubmissionsPage from "../pages/staff/form-submissions-page";
+import GuestFormsPage from "../pages/guest/guest-forms-page";
 import GuestHomePage from "../pages/guest/guest-home-page";
 import NotFoundPage from "../pages/not-found-page";
 
@@ -63,6 +66,8 @@ function AppRoutes() {
         <Route path="/restaurants/:id" element={<RestaurantMenuPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/attractions" element={<AttractionsPage />} />
+        <Route path="/forms" element={<FormsPage />} />
+        <Route path="/forms/submissions" element={<FormSubmissionsPage />} />
         <Route
           path="/users"
           element={
@@ -84,6 +89,7 @@ function AppRoutes() {
         <Route path="/guest/home" element={<GuestHomePage />} />
         <Route path="/guest/restaurants" element={<GuestRestaurantsPage />} />
         <Route path="/guest/attractions" element={<GuestAttractionsPage />} />
+        <Route path="/guest/forms" element={<GuestFormsPage />} />
       </Route>
 
       <Route path="/" element={<HomeRedirect />} />
