@@ -1,5 +1,6 @@
 import type { User } from "../../Models/Auth";
 import type { Branch, Client, Reservation, Room } from "../../Models/Portal";
+import type { Activity, ActivityReservation } from "../../Models/Activities";
 import { daysFromNow } from "./stubUtils";
 
 /**
@@ -22,6 +23,9 @@ export const STUB_IDS = {
   reservationGuest: "30000000-0000-4000-8000-000000000001",
   reservationSara: "30000000-0000-4000-8000-000000000002",
   reservationOmar: "30000000-0000-4000-8000-000000000003",
+  activityDiving: "50000000-0000-4000-8000-000000000001",
+  activitySpa: "50000000-0000-4000-8000-000000000002",
+  activityTour: "50000000-0000-4000-8000-000000000003",
   room101: "40000000-0000-4000-8000-000000000101",
   room102: "40000000-0000-4000-8000-000000000102",
   room201: "40000000-0000-4000-8000-000000000201",
@@ -98,6 +102,17 @@ export const stubDb = {
     reservation(STUB_IDS.reservationSara, STUB_IDS.clientSara, STUB_IDS.branchCairo, 3, 7, null),
     reservation(STUB_IDS.reservationOmar, STUB_IDS.clientOmar, STUB_IDS.branchAlex, -10, -5, 10),
   ] as Reservation[],
+
+  activities: [
+    { id: STUB_IDS.activityDiving, name: "Red Sea diving", description: "Two guided dives with full equipment.", price: "1500.00", createdAt: created, updatedAt: created },
+    { id: STUB_IDS.activitySpa, name: "Spa day", description: "Massage, sauna and pool access.", price: "800.00", createdAt: created, updatedAt: created },
+    { id: STUB_IDS.activityTour, name: "Pyramids tour", description: "Half-day guided tour of Giza with transport.", price: "650.00", createdAt: created, updatedAt: created },
+  ] as Activity[],
+
+  activityReservations: [
+    { id: "51000000-0000-4000-8000-000000000001", date: daysFromNow(1), clientId: STUB_IDS.clientGuest, activityId: STUB_IDS.activityTour, totalPersons: 2, price: 1300, discount: null, createdAt: created, updatedAt: created },
+    { id: "51000000-0000-4000-8000-000000000002", date: daysFromNow(5), clientId: STUB_IDS.clientSara, activityId: STUB_IDS.activitySpa, totalPersons: 1, price: 800, discount: 15, createdAt: created, updatedAt: created },
+  ] as ActivityReservation[],
 };
 
 // Room assignments of the seeded reservations.

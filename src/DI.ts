@@ -22,6 +22,12 @@ import { ReservationService } from "./Logic/services/ReservationService";
 import { ClientService } from "./Logic/services/ClientService";
 import { ReservationStubService } from "./Logic/stubs/ReservationStubService";
 import { ClientStubService } from "./Logic/stubs/ClientStubService";
+import type { IActivityService } from "./Logic/interfaces/IActivityService";
+import type { IActivityReservationService } from "./Logic/interfaces/IActivityReservationService";
+import { ActivityService } from "./Logic/services/ActivityService";
+import { ActivityReservationService } from "./Logic/services/ActivityReservationService";
+import { ActivityStubService } from "./Logic/stubs/ActivityStubService";
+import { ActivityReservationStubService } from "./Logic/stubs/ActivityReservationStubService";
 
 /**
  * Dependency container. `ISendRequest` is always the real transport; every business
@@ -43,7 +49,12 @@ function createAppInjector() {
       "IReservationService",
       stubOrReal<IReservationService>(ReservationStubService, ReservationService),
     )
-    .provideFactory("IClientService", stubOrReal<IClientService>(ClientStubService, ClientService));
+    .provideFactory("IClientService", stubOrReal<IClientService>(ClientStubService, ClientService))
+    .provideFactory("IActivityService", stubOrReal<IActivityService>(ActivityStubService, ActivityService))
+    .provideFactory(
+      "IActivityReservationService",
+      stubOrReal<IActivityReservationService>(ActivityReservationStubService, ActivityReservationService),
+    );
 }
 
 const appinjector = createAppInjector();

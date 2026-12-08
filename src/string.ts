@@ -166,6 +166,32 @@ export const strings = {
   editClient: { en: "Edit client", ar: "تعديل العميل" },
   clientSaved: { en: "Client saved", ar: "تم حفظ العميل" },
   viewReservations: { en: "View reservations", ar: "عرض الحجوزات" },
+
+  // Activities
+  activities: { en: "Activities", ar: "الأنشطة" },
+  activity: { en: "Activity", ar: "النشاط" },
+  activityBookings: { en: "Activity bookings", ar: "حجوزات الأنشطة" },
+  description: { en: "Description", ar: "الوصف" },
+  pricePerPerson: { en: "Price per person", ar: "السعر للفرد" },
+  bookings: { en: "Bookings", ar: "الحجوزات" },
+  activitiesSubtitle: { en: "Diving, tours, spa and other bookable activities.", ar: "الغوص والجولات والسبا وغيرها من الأنشطة القابلة للحجز." },
+  newActivity: { en: "New activity", ar: "نشاط جديد" },
+  editActivity: { en: "Edit activity", ar: "تعديل النشاط" },
+  activitySaved: { en: "Activity saved", ar: "تم حفظ النشاط" },
+  activityDeleted: { en: "Activity deleted", ar: "تم حذف النشاط" },
+  deleteActivityMessage: { en: "This permanently deletes the activity", ar: "سيؤدي هذا إلى حذف النشاط نهائيًا" },
+  activityBookingsSubtitle: { en: "Who booked which activity, when and for how many people.", ar: "من حجز أي نشاط ومتى ولكم شخص." },
+  newBooking: { en: "New booking", ar: "حجز جديد" },
+  editBooking: { en: "Edit booking", ar: "تعديل الحجز" },
+  bookingSaved: { en: "Booking saved", ar: "تم حفظ الحجز" },
+  bookingDeleted: { en: "Booking deleted", ar: "تم حذف الحجز" },
+  date: { en: "Date", ar: "التاريخ" },
+  persons: { en: "Persons", ar: "الأشخاص" },
+  total: { en: "Total", ar: "الإجمالي" },
+  totalPrice: { en: "Total price (0 = automatic)", ar: "السعر الإجمالي (0 = تلقائي)" },
+  bookingPriceHint: { en: "Leave the price at 0 to use the activity price × persons. The discount applies on top.", ar: "اترك السعر 0 لاستخدام سعر النشاط × عدد الأشخاص. يُطبّق الخصم بعد ذلك." },
+  from: { en: "From", ar: "من" },
+  to: { en: "To", ar: "إلى" },
 } satisfies Record<string, LocalizedString>;
 
 export type StringKey = keyof typeof strings;

@@ -14,6 +14,12 @@ export const staffLinks: AppLink[] = [
   { url: "/rooms", name: strings.rooms.en, icon: "bx bxs-bed" },
   { url: "/reservations", name: strings.reservations.en, icon: "bx bxs-calendar-check" },
   { url: "/clients", name: strings.clients.en, icon: "bx bxs-group" },
+  {
+    url: "/activities",
+    name: strings.activities.en,
+    icon: "bx bx-swim",
+    subLinks: [{ url: "/activities/bookings", name: strings.activityBookings.en, icon: "bx bx-calendar-event" }],
+  },
   { url: "/users", name: strings.users.en, icon: "bx bxs-user-account", roles: ["ADMIN"] },
 ];
 

@@ -12,6 +12,8 @@ import BranchesPage from "../pages/staff/branches-page";
 import RoomsPage from "../pages/staff/rooms-page";
 import ReservationsPage from "../pages/staff/reservations-page";
 import ClientsPage from "../pages/staff/clients-page";
+import ActivitiesPage from "../pages/staff/activities-page";
+import ActivityBookingsPage from "../pages/staff/activity-bookings-page";
 import GuestHomePage from "../pages/guest/guest-home-page";
 import NotFoundPage from "../pages/not-found-page";
 
@@ -49,6 +51,8 @@ function AppRoutes() {
         <Route path="/rooms" element={<RoomsPage />} />
         <Route path="/reservations" element={<ReservationsPage />} />
         <Route path="/clients" element={<ClientsPage />} />
+        <Route path="/activities" element={<ActivitiesPage />} />
+        <Route path="/activities/bookings" element={<ActivityBookingsPage />} />
         <Route
           path="/users"
           element={

@@ -48,3 +48,17 @@ export function searchClients(text: string) {
     .list({ search: text, limit: 10 })
     .then((result) => result.items.map((client) => ({ id: client.id, name: `${client.name} · ${client.email}` })));
 }
+
+const activityService = appinjector.resolve("IActivityService");
+
+/** Up to 100 activities as options ("Spa day · 800.00"). */
+export function useActivityOptions(key = "activities") {
+  const { data } = useAsyncData<DropDownOption[]>(
+    () =>
+      activityService
+        .list({ limit: 100 })
+        .then((result) => result.items.map((a) => ({ id: a.id, name: `${a.name} · ${a.price}` }))),
+    key,
+  );
+  return data ?? [];
+}
