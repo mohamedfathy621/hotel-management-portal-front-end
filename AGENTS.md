@@ -1,317 +1,317 @@
-# AGENTS.md — AI Agent Integration & Usage Manual
+# AGENTS.md — Component Library Manual
 
-> **Purpose**: This file provides all instructions, prop signatures, architectural rules, and code recipes needed for AI coding agents to immediately use, integrate, and extend components from this library across projects without rereading source files.
+> Source of truth for AI agents working in this repo. Read this instead of re-reading `src/`.
+> Only open a source file when you are about to edit it. The `docs/` folder is older and partly
+> outdated (wrong `G:/` paths, missing props). Trust this file over it.
+
+Repo = a **React + Tailwind template / component library** (package name `common-layout-components`),
+used as the starting point for new front-end projects (for example a hotel admin dashboard).
 
 ---
 
-## 1. Technology Stack & Key Dependencies
+## 0. Commands
 
-| Concern | Library / Tool | Important Note |
+| Task | Command |
+| :--- | :--- |
+| Dev server | `npm run dev` |
+| Build (typecheck + bundle) | `npm run build` (`tsc -b && vite build`) |
+| Lint | `npm run lint` (1 known warning in `search-bar.tsx`, 0 errors) |
+| Mock API | `npx json-server basic-db.json` → `http://localhost:3000` (`/users`, `/products`) |
+
+---
+
+## 1. Stack & Hard Rules
+
+| Concern | Library | Rule |
 | :--- | :--- | :--- |
-| **Framework** | `react` 19.x, `react-dom` 19.x | Strict Mode compatible |
-| **Styling** | `tailwindcss` 4.x (`@tailwindcss/vite`) | Brand colors: `#1E104E`, `#450693` |
-| **Animation** | `motion` 14.x (`motion/react`) | **CRITICAL**: Import from `motion/react`, **NEVER** `framer-motion` |
-| **Routing** | `react-router` 7.x | **CRITICAL**: Import from `react-router`, **NOT** `react-router-dom` |
-| **Date Picker** | `react-datepicker` 9.x | Include `react-datepicker/dist/react-datepicker.css` |
-| **Icons** | Boxicons 2.1.4 | CSS class syntax: `bx bx-<name>` or `bx bxs-<name>` |
-| **Dependency Injection** | `typed-inject` 5.x | Constructor injection with `public static inject` |
+| Framework | React 19, TypeScript ~6, Vite 8 | Function components only, default export per file |
+| Styling | Tailwind 4 (`@tailwindcss/vite`, no config file) | Utility classes only. Colors come from `src/color.ts` (see §3) |
+| Animation | `motion` (`motion/react`) | **NEVER** import `framer-motion` |
+| Routing | `react-router` 7 | **NEVER** import `react-router-dom` |
+| State | `@reduxjs/toolkit` + `react-redux` | Use `useAppDispatch` / `useAppSelector` from `src/hooks.ts` |
+| HTTP | `axios`, wrapped behind `ISendRequest` | Never call axios directly in components. Go through a DI service |
+| DI | `typed-inject` | Services declare `public static inject = [...] as const` |
+| Dates | `react-datepicker` | CSS: `react-datepicker/dist/react-datepicker.css` |
+| Icons | Boxicons 2.1.4 (CDN `<link>` in `index.html`) | `className="bx bx-<name>"` / `"bx bxs-<name>"` |
+| Font | Poppins (Google Fonts `@import` in `src/index.css`) | Applied by `MainContainer` |
+
+**Always:**
+1. No hard-coded UI text in components. Add a key to `src/string.ts` and render `strings.<key>.en` (§3).
+2. No hard-coded color classes in components. Add a token to `src/color.ts` and interpolate it (§3).
+3. Keep `npm run build` passing (strict TS: no unused vars, no `any`).
+4. Provider order in `main.tsx`: `StrictMode > BrowserRouter > Provider(store) > App`. Router-dependent components (`SideMenu*`, `CommonSuccessScreen`) must be inside `BrowserRouter`.
 
 ---
 
-## 2. Component Quick Reference
+## 2. File Map
 
-### 2.1. Layout Containers
-- **[`MainContainer`](file:///G:/common-components/common-layout-components/src/Main-Container.tsx)**:
-  - Import: `import MainContainer from "./Main-Container";`
-  - Props: `{ children: React.ReactNode; onClick?: () => void }`
-- **[`ContentContainer`](file:///G:/common-components/common-layout-components/src/content-container.tsx)**:
-  - Import: `import ContentContainer from "./content-container";`
-  - Props: `{ children: React.ReactNode; dimTheLights: boolean; onClick?: () => void }`
-  - Behavior: Applies `bg-black/50` dimming layer on mobile screens when `dimTheLights` is `true`.
-
-### 2.2. Navigation
-- **[`SideMenu`](file:///G:/common-components/common-layout-components/src/side-menu/Side-Menu.tsx)**:
-  - Import: `import SideMenu from "./side-menu/Side-Menu";`
-  - Props:
-    ```typescript
-    interface SideMenuProps {
-      hideSideMenu: boolean;
-      links: CommonNavaigationLink[]; // from "./Models/CommonModels"
-      animated: boolean; // true for mobile drawer, false for desktop
-    }
-    ```
-  - Data Structure (`CommonNavaigationLink`):
-    ```typescript
-    {
-      name: string;
-      url: string;
-      icon: string; // e.g. "bx bxs-home"
-      subLinks?: { name: string; url: string; icon: string }[];
-    }
-    ```
-  - Requirement: Must be inside a React Router provider (`BrowserRouter`) due to `useMatch` and `useNavigate`.
-
-- **[`NavBar`](file:///G:/common-components/common-layout-components/src/nav-bar.tsx)**:
-  - Import: `import NavBar from "./nav-bar";`
-  - Props:
-    ```typescript
-    interface NavBarProps {
-      hideSideMenu: boolean;
-      setHideSideMenu: (value: React.SetStateAction<boolean>) => void;
-      leftSection?: React.ReactNode;
-      middleSection?: React.ReactNode;
-      rightSection?: React.ReactNode;
-    }
-    ```
-
-### 2.3. Form Inputs & Search
-- **[`CommonInputField`](file:///G:/common-components/common-layout-components/src/common-input-field.tsx)**:
-  - Import: `import CommonInputField from "./common-input-field";`
-  - Discriminated Union Props:
-    - Base: `label: string`, `id: string`, `placeHolder?: string`, `icon?: string`, `loading?: boolean`, `locked?: boolean`, `unlock?: () => void`
-    - `"text"` | `"text-box"`: `value: string`, `setValue: Dispatch<SetStateAction<string>>`
-    - `"number"`: `value: number`, `setValue: Dispatch<SetStateAction<number>>`
-    - `"date"`: `value: Date | null`, `setValue: Dispatch<SetStateAction<Date | null>>`
-    - `"check"`: `value: boolean`, `setValue: Dispatch<SetStateAction<boolean>>`
-
-- **[`SearchBar`](file:///G:/common-components/common-layout-components/src/search-bar.tsx)** (Acts as **Search Bar** & **Lookup Field**):
-  - Import: `import SearchBar from "./search-bar";`
-  - Props:
-    ```typescript
-    interface SearchBarProps {
-      label: string;
-      searchFunction: (search: string) => Promise<{ name: string; id: string }[]>;
-      choice: { name: string; id: string } | null;
-      setChoice: Dispatch<SetStateAction<{ name: string; id: string } | null>>;
-    }
-    ```
-  - Behavior: Internal debounce of 1000ms triggers when input string length >= 3. Setting `choice` locks the input until `unlock` is clicked.
-
-### 2.4. Actions & Overlays
-- **[`CommonButton`](file:///G:/common-components/common-layout-components/src/common-button.tsx)**:
-  - Import: `import CommonButton from "./common-button";`
-  - Props:
-    ```typescript
-    interface CommonButtonProps {
-      type: "primary" | "secondary" | "dark" | "light" | "cancel";
-      size: "full" | "basic";
-      children: React.ReactNode;
-      onClick: () => void;
-    }
-    ```
-
-- **[`CommonDialouge`](file:///G:/common-components/common-layout-components/src/common-dialouge.tsx)**:
-  - Import: `import CommonDialouge from "./common-dialouge";`
-  - Props:
-    ```typescript
-    interface CommonDialougeProps {
-      showDialouge: boolean;
-      closeDialouge: () => void;
-      sizeType?: "small" | "basic" | "medium" | "large"; // Default: "medium"
-    }
-    ```
-
-- **[`CommonAnimationWrapper`](file:///G:/common-components/common-layout-components/src/common-animation-wrapper.tsx)**:
-  - Import: `import CommonAnimationWrapper from "./common-animation-wrapper";`
-  - Props:
-    ```typescript
-    interface CommonAnimationWrapper {
-      children: React.ReactNode;
-      condition?: boolean; // Default: true
-      fade?: boolean;      // Default: true
-      scaleOnX?: boolean;
-      scaleOnY?: boolean;
-      slideOnX?: boolean;
-      slideOnY?: boolean;
-    }
-    ```
-
-### 2.5. Dependency Injection (`typed-inject`)
-- **Container**: `import DI from "./DI";`
-- Resolving: `const service: ITestingRequests = DI.resolve("ITestRequest");`
-
----
-
-## 3. Mandatory Implementation Recipes
-
-### Recipe 1: Standard Application Layout Shell
-```tsx
-import { useState } from "react";
-import MainContainer from "./Main-Container";
-import ContentContainer from "./content-container";
-import SideMenu from "./side-menu/Side-Menu";
-import NavBar from "./nav-bar";
-
-export default function Shell({ children }: { children: React.ReactNode }) {
-  const [hideSideMenu, setHideSideMenu] = useState<boolean>(true);
-
-  return (
-    <MainContainer>
-      {/* Desktop Column */}
-      <div className="hidden lg:flex lg:w-82">
-        <div className="fixed">
-          <SideMenu
-            hideSideMenu={false}
-            animated={false}
-            links={[
-              { url: "/dashboard", name: "Dashboard", icon: "bx bxs-dashboard" },
-              {
-                url: "/management",
-                name: "Management",
-                icon: "bx bx-grid-alt",
-                subLinks: [{ url: "/management/users", name: "Users", icon: "bx bx-user" }],
-              },
-            ]}
-          />
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      <div className="flex lg:hidden">
-        <SideMenu
-          hideSideMenu={hideSideMenu}
-          animated={true}
-          links={[
-            { url: "/dashboard", name: "Dashboard", icon: "bx bxs-dashboard" },
-            {
-              url: "/management",
-              name: "Management",
-              icon: "bx bx-grid-alt",
-              subLinks: [{ url: "/management/users", name: "Users", icon: "bx bx-user" }],
-            },
-          ]}
-        />
-      </div>
-
-      {/* Content Area */}
-      <ContentContainer
-        dimTheLights={!hideSideMenu}
-        onClick={() => setHideSideMenu(true)}
-      >
-        <NavBar hideSideMenu={hideSideMenu} setHideSideMenu={setHideSideMenu} />
-        <div className="p-8">{children}</div>
-      </ContentContainer>
-    </MainContainer>
-  );
-}
+```
+src/
+  main.tsx                 entry: providers
+  App.tsx                  demo shell (layout + dialog); replace per project
+  string.ts                i18n dictionary  { key: { en, ar } }
+  color.ts                 Tailwind color-class tokens, grouped per component
+  store.ts / hooks.ts      redux store + typed hooks
+  DI.ts                    typed-inject container (default export `appinjector`)
+  index.css                Poppins import, tailwind import, keyframes
+  animations.css           keyframes: borderPulse, dotPulse, spiral (also duplicated in index.css)
+  css-spinners.md          notes on CSS spinner ideas
+  containers/              MainContainer, ContentContainer, NotificationContainer
+  nav-bar/                 NavBar
+  side-menu/               SideMenu, SideMenuOptionWrapper, SideMenuOption
+  common-components/       Button, InputField, DropDownMenu, SearchBar, Dialouge,
+                           AnimationWrapper, SuccessScreen, LoginForm, spinners
+  data-displays/           DataTable, PaginationHandler
+  interface-slices/        auth-slice, display-slice
+  Logic/interfaces/        ISendRequest, ITestingRequests
+  Logic/services/          Axios, TestRequest, paginationHelper (usePagination)
+  Models/                  CommonModels (CommonNavaigationLink, PaginationMetaData), BaseModel (Dictionary)
+public/                    horizontalNoBG.png, horizontalWhite.png, logoVerticalNoBg.png, logoverticalwhite.png
+basic-db.json              json-server mock data
 ```
 
+Note: names keep the original spelling (`Dialouge`, `Navaigation`). Don't "fix" them unless you rename every reference.
+
 ---
 
-### Recipe 2: Lookup Field with Debounced Search
-```tsx
-import { useCallback, useState } from "react";
-import SearchBar from "./search-bar";
-import DI from "./DI";
-import type { ITestingRequests } from "./Logic/interfaces/ITestingRequests";
+## 3. Strings & Colors Conventions
 
-export function LookupFieldUsage() {
-  const [choice, setChoice] = useState<{ id: string; name: string } | null>(null);
-  const testRequest: ITestingRequests = DI.resolve("ITestRequest");
-
-  const searchUsers = useCallback(
-    async (term: string) => {
-      const results = await testRequest.fetchUsers(term);
-      return results.map((r) => ({ id: r.id, name: r.name }));
-    },
-    [testRequest]
-  );
-
-  return (
-    <div className="w-72 relative">
-      <SearchBar
-        label="Select User"
-        searchFunction={searchUsers}
-        choice={choice}
-        setChoice={setChoice}
-      />
-    </div>
-  );
-}
+### `src/string.ts`
+```ts
+export const strings = { login: { en: "Login", ar: "دخول" }, ... } satisfies Record<string, LocalizedString>;
+export type Language = "en" | "ar";  export type StringKey = keyof typeof strings;
 ```
+- Usage: `import { strings } from "../string";` then `{strings.login.en}`.
+- No language switching exists yet. All components read `.en`. To add RTL/i18n later, add a
+  `language` field to a redux slice and replace `.en` with `[language]` (also set `dir="rtl"` for `ar`).
+- Existing keys: `home, hotel, logo, title, noResultsFound, noDataFound, loginTitle, userName,
+  password, login, rememberMe, loadMembersError, previous, next`.
+
+### `src/color.ts`
+```ts
+export const colors = { button: { primary: "bg-[#1E104E] text-white hover:..." }, ... } as const;
+```
+- Usage: ``className={`p-4 rounded-xl ${colors.dataTable.container}`}``.
+- **CRITICAL:** every value must be a *complete literal Tailwind class*. Tailwind scans source text,
+  so `` `bg-[${hex}]` `` silently produces no CSS.
+- Brand: primary `#1E104E` (deep indigo), secondary `#450693` (purple), page gradient `#F8FAFC → #EFF6FF`.
+- Groups: `spinner, button, dialouge, input, dropDown, successScreen, loginForm, contentContainer,
+  dataTable, pagination, navBar, sideMenu`. To re-theme a project, edit this one file.
 
 ---
 
-### Recipe 3: Modal Dialog Over Page Grid
+## 4. Components (path → props → behavior → gotchas)
+
+Import paths below are relative to `src/`.
+
+### Layout
+
+**MainContainer**: `containers/Main-Container.tsx`
+- Props: `{ children: ReactNode; onClick?: () => void }`. **`onClick` is accepted but ignored.**
+- Root flex row (`w-full h-full flex-row`) with Poppins font. Holds the side menu column and ContentContainer.
+
+**ContentContainer**: `containers/content-container.tsx`
+- Props: `{ children; dimTheLights: boolean; onClick?: () => void }`
+- Page area with the gradient background. `dimTheLights` → `bg-black/50` on mobile only (desktop keeps the gradient).
+  Pass `dimTheLights={!hideSideMenu}` and `onClick={() => setHideSideMenu(true)}` so tapping outside closes the drawer.
+
+**NotificationContainer**: `containers/notification-container.tsx`
+- Props: `{ children; top?: boolean (default false → bottom-20); right?: boolean (right-5) }`
+- `fixed` flex-column stack (gap-4) for toasts. **No notification-box component exists yet.** Children are up to you.
+
+### Navigation
+
+**NavBar**: `nav-bar/nav-bar.tsx`
+- Props: `{ hideSideMenu: boolean; setHideSideMenu: Dispatch<SetStateAction<boolean>>; leftSection?; middleSection?; rightSection?: ReactNode }`
+- Height `h-17` (68px). Hamburger icon (hidden on `lg`) toggles the menu with `stopPropagation`, so it doesn't trigger ContentContainer's close.
+  Sections render in a row after the hamburger. Use `ml-auto` in `rightSection` to push it right.
+
+**SideMenu**: `side-menu/Side-Menu.tsx`
+- Props: `{ hideSideMenu: boolean; links: CommonNavaigationLink[]; animated: boolean }`
+- `CommonNavaigationLink = { name; url; icon; subLinks?: { name; url; icon }[] }` (`Models/CommonModels`).
+- 280px (`w-70`) column, `bg` primary, white logo `/horizontalWhite.png`. Slides in from the left when `animated`.
+- Active link (`useMatch(url)` or `url/*`) gets a white background. Sub-links show only while the parent route is active.
+  Clicking navigates with `useNavigate`. **Requires router.**
+- **Always mount twice** (desktop + mobile), see Recipe 1.
+
+### Inputs
+
+**CommonInputField**: `common-components/common-input-field.tsx`
+- Base props: `label: string; id: string; placeHolder?; icon?: string (boxicon class, right side); loading?: boolean (spinner replaces icon);
+  locked?: boolean (grey, disabled, shows ✕); unlock?: () => void (✕ click); onFocus?; onBlur?; disabled?`
+- Discriminated by `type`:
+  | `type` | `value` | `setValue` |
+  | :-- | :-- | :-- |
+  | `"text" \| "text-box" \| "password"` | `string` | `Dispatch<SetStateAction<string>>` |
+  | `"number"` | `number` | `Dispatch<SetStateAction<number>>` |
+  | `"date"` | `Date \| null` | `Dispatch<SetStateAction<Date \| null>>` (format `dd/MM/yyyy`, clearable) |
+  | `"check"` | `boolean` | `Dispatch<SetStateAction<boolean>>` |
+- Gotchas:
+  - `"check"` **ignores `label`** and always shows `strings.rememberMe`. Add a label prop path if you need other checkboxes.
+  - `"number"` actually calls `setValue` with the input's **string** value. Wrap with `Number()` if the type matters.
+  - `locked`, `disabled`, `onFocus` and `onBlur` only apply to text/number/password (not date/text-box/check).
+  - The label renders above the field (`flex-col gap-4`).
+
+**DropDownMenu**: `common-components/drop-down-menu.tsx`
+- Props: `{ choice: {id; name} | null; setChoice: Dispatch<SetStateAction<{name; id} | null>>; options: {id; name}[]; label: string; id: string }`
+- A static select: focusing the field opens the list. Picking an option sets `choice` and locks the field. ✕ clears it.
+  Empty `options` shows `strings.noResultsFound`. Wrapper is `w-fit`. Give the parent a width.
+
+**SearchBar**: `common-components/search-bar.tsx` (the "lookup field")
+- Props: `{ searchFunction: (s: string) => Promise<{name; id}[]>; label: string; minimumSearchLength?: number (default 3) }` plus
+  - `type: "Select"`, `choice: {name; id} | null`, `setChoice: Dispatch<SetStateAction<{name; id} | null>>` (**use this**), or
+  - `type: "Auto"`, `choice: string`, `setChoice: Dispatch<SetStateAction<string>>`
+- Select mode: typing ≥ min chars → 1000 ms debounce → `searchFunction` → result list. Clicking a result sets `choice` and locks the field. ✕ unlocks it.
+- Gotchas:
+  - **Wrap `searchFunction` in `useCallback`**. It is an effect dependency, so an inline function re-fires the search every render.
+  - Input `id` is hard-coded `"search"`, so two SearchBars on one page share an id.
+  - **`"Auto"` mode is broken:** the timer is cleared right after being set, and the field is always locked (`"" !== null`). Fix it before using it.
+  - The results list's "show" condition uses a hard-coded `3`, not `minimumSearchLength`.
+  - Results are absolutely positioned. Give the parent `relative` and a width (e.g. `w-72 relative`).
+
+### Actions & overlays
+
+**CommonButton**: `common-components/common-button.tsx`
+- Props: `{ type: "primary" | "secondary" | "dark" | "light" | "cancel"; size: "full" | "basic"; children; onClick: () => void; disabled?: boolean; style?: CSSProperties }`
+- Themes: primary = indigo, secondary = purple, dark = black, cancel = rose-600, light = white with purple text. Hover inverts to a white background with a colored border.
+  `full` = `w-full`, `basic` = `w-fit min-w-24`. Children are laid out in a row with gap-4, so an icon plus text works.
+
+**CommonDialouge**: `common-components/common-dialouge.tsx`
+- Props: `{ showDialouge: boolean; closeDialouge: () => void; sizeType?: "small" | "basic" | "medium" | "large" (default medium) }`
+- Widths: small 15vw, basic 20vw, medium 35vw, large 60vw (min 55vw on mobile, 35vw on md). Scales in on Y.
+- **It is a shell:** the content is a hard-coded `strings.title` header plus a ✕. It has **no `title`/`children` props yet**.
+  Add `title?: string; children?: ReactNode` when you need real content.
+- Must be placed in a CSS grid **on the same cell as the page** (`row-start-1 col-start-1`), see Recipe 3. Height is
+  `calc(100vh - 68px)` (assumes NavBar). `redux display.showDialouge` exists for global control.
+
+**CommonAnimationWrapper**: `common-components/common-animation-wrapper.tsx`
+- Props: `{ children; condition?: boolean (default true); fade?: boolean (default true); scaleOnX?; scaleOnY?; slideOnX?; slideOnY? }`
+- `AnimatePresence` + `motion.div` (`relative`), 0.2s. Mounts and unmounts children based on `condition`. slideOnX = from -100% x, slideOnY = from -200% y.
+
+**CommonSuccessScreen**: `common-components/common-success-screen.tsx`
+- Props: `{ successText: string; redirectText: string; redirectUrl: string }`
+- Logo, then the success heading, then a primary button that `navigate(redirectUrl)`. Grid-cell classes (`row-start-1 col-start-1`) let it overlay page content. **Requires router.**
+
+**LoginForm**: `common-components/login-form.tsx`
+- No props. Logo, "LOGIN" title, username and password fields, full-width Login button. **The submit handler is empty (`onClick={() => {}}`)**.
+  Wire it to a service and `setLoggedInState(true)`.
+
+**LoadingSpinner**: `common-components/Loading-Spinner.tsx`
+- Props: `{ size?: number }` (default 8 → 32px; size × 4 px). Inline ring spinner.
+
+**FullPageSpinner**: `common-components/Full-page-spinner.tsx`
+- No props. A 25vh ring centered in its parent (`w-full h-full`).
+
+### Data display
+
+**DataTable\<T>**: `data-displays/data-table.tsx`
+- Props: `{ headers: string[]; dataKeys: (keyof T)[]; data: T[]; tableLabel: string; noDataFound?: string }`
+- Renders a card: title, then a table (`headers[i]` ↔ `dataKeys[i]`; `Date` → `toLocaleDateString`, string/number shown, other types blank), then PaginationHandler.
+- **Work in progress. It is not usable as-is:** `loading` is internal state fixed at `true`, so it **always shows the spinner**.
+  `error` is fixed at `false`. Pagination metadata is never set, and `data` isn't sliced per page. Rows have no `key`.
+  Before using it, turn `loading`/`error`/`pagination` into props (or fetch inside), and add `key`s.
+
+**PaginationHandler**: `data-displays/pagination-handler.tsx`
+- Props: `{ pagination: PaginationMetaData; dispatch: Dispatch<PaginationAction> }`. Both come from `usePagination`.
+- "Previous" (cancel style), numbered pages (active = emerald), "Next" (secondary style). Buttons auto-disable at the bounds.
+
+**usePagination**: `Logic/services/paginationHelper.ts`
+- `const { pagination, dispatch } = usePagination({ page_index: 1, page_size: 10, total_count: 0, total_pages: 0 })`
+- Actions: `{type:"NEXT"}`, `{type:"PREVIOUS"}`, `{type:"SET_PAGE", payload:n}` (clamped), `{type:"SET_METADATA", payload:{total_count, total_pages}}`.
+  Dispatch `SET_METADATA` after each fetch. Watch `pagination.page_index` in an effect to refetch.
+
+---
+
+## 5. State (Redux)
+
+- `store.ts`: `{ auth: authReducer, display: displayReducer }`. Exports `RootState` and `AppDispatch`.
+- `auth-slice`: `{ loggedIn: boolean }`, action `setLoggedInState(boolean)`.
+- `display-slice`: `{ showDialouge: boolean }`, action `setShowDialouge(boolean)` (App.tsx currently uses local state instead).
+- New slice: create `src/interface-slices/<name>-slice.ts` with `createSlice`, add it to `store.ts` `reducer`.
+- Use: `const loggedIn = useAppSelector(s => s.auth.loggedIn); const dispatch = useAppDispatch(); dispatch(setLoggedInState(true));`
+
+## 6. Services & DI
+
+- `ISendRequest.sendRestAPIRequest<T>(method: "GET"|"POST"|"PUT"|"DELETE", url, body?) → Promise<{status; data: T}>`. Implemented by `Axios`.
+- `ITestingRequests` / `TestRequest`: `fetchUsers(name)`, `fetchProducts(name)` against json-server. Demo only.
+  (`fetchUsers` uses json-server v1 `name:contains=`. `fetchProducts` uses the old `name_like=` syntax, which v1 may ignore.)
+- Container: `import appinjector from "./DI";` → `appinjector.resolve("ITestRequest")`. Tokens: `"ISendRequest"`, `"ITestRequest"`.
+- Base URLs are hard-coded `http://localhost:3000`. For a real project, add an env-based base URL (`import.meta.env.VITE_API_URL`).
+
+---
+
+## 7. Recipes
+
+### Recipe 1: App shell (what `App.tsx` does)
 ```tsx
-import { useState } from "react";
-import CommonDialouge from "./common-dialouge";
-import CommonButton from "./common-button";
-
-export function ModalHost() {
-  const [open, setOpen] = useState(false);
-
-  return (
+const [hideSideMenu, setHideSideMenu] = useState(true);
+const links: CommonNavaigationLink[] = [
+  { url: "/Home", name: strings.home.en, icon: "bx bxs-home",
+    subLinks: [{ url: "/Home/Hotel", name: strings.hotel.en, icon: "bx bx-home-alt" }] },
+];
+<MainContainer>
+  <div className="hidden lg:flex lg:w-82"><div className="fixed">
+    <SideMenu hideSideMenu={false} animated={false} links={links} />
+  </div></div>
+  <div className="flex lg:hidden">
+    <SideMenu hideSideMenu={hideSideMenu} animated links={links} />
+  </div>
+  <ContentContainer dimTheLights={!hideSideMenu} onClick={() => setHideSideMenu(true)}>
+    <NavBar hideSideMenu={hideSideMenu} setHideSideMenu={setHideSideMenu} />
     <div className="grid min-w-0 flex-1 h-full w-full">
-      {/* Page Content */}
-      <div className="row-start-1 col-start-1 p-8">
-        <CommonButton type="primary" size="basic" onClick={() => setOpen(true)}>
-          Open Modal
-        </CommonButton>
-      </div>
-
-      {/* Dialog Overlay */}
-      <CommonDialouge
-        showDialouge={open}
-        closeDialouge={() => setOpen(false)}
-        sizeType="medium"
-      />
+      <div className="row-start-1 col-start-1 z-10 p-8">{/* page / <Routes> */}</div>
+      <CommonDialouge showDialouge={open} closeDialouge={() => setOpen(false)} />
     </div>
-  );
-}
+  </ContentContainer>
+</MainContainer>
+```
+Pages: put `<Routes><Route path="/Home" element={...}/></Routes>` (from `react-router`) inside the page cell.
+
+### Recipe 2: Lookup field
+```tsx
+const [choice, setChoice] = useState<{ id: string; name: string } | null>(null);
+const svc = appinjector.resolve("ITestRequest");
+const search = useCallback(async (t: string) => (await svc.fetchUsers(t)).map(u => ({ id: u.id, name: u.name })), [svc]);
+<div className="w-72 relative">
+  <SearchBar type="Select" label={strings.<key>.en} searchFunction={search} choice={choice} setChoice={setChoice} />
+</div>
 ```
 
----
+### Recipe 3: Overlay grid (dialog / success screen)
+The page content and the overlay share one grid cell: `<div className="grid">` → children both `row-start-1 col-start-1`,
+page `z-10`. The dialog switches itself to `z-10` with a dim background when open.
 
-### Recipe 4: Registering a New DI Service
-1. Create interface in `src/Logic/interfaces/IMyService.ts`:
-   ```typescript
-   export interface IMyService {
-     getData(): Promise<string[]>;
-   }
-   ```
-2. Implement class in `src/Logic/services/MyService.ts`:
-   ```typescript
-   import type { ISendRequest } from "../interfaces/ISendRequests";
-   import type { IMyService } from "../interfaces/IMyService";
-
-   export class MyService implements IMyService {
+### Recipe 4: New DI service
+1. `src/Logic/interfaces/IFoo.ts` → `export interface IFoo { getAll(): Promise<Foo[]> }`
+2. `src/Logic/services/Foo.ts`:
+   ```ts
+   export class Foo implements IFoo {
      public static inject = ["ISendRequest"] as const;
      constructor(private api: ISendRequest) {}
-
-     async getData() {
-       const res = await this.api.sendRestAPIRequest<string[]>("GET", "http://localhost:3000/data");
-       return res.data;
-     }
+     async getAll() { return (await this.api.sendRestAPIRequest<Foo[]>("GET", `${BASE}/foo`)).data; }
    }
    ```
-3. Register into `src/DI.ts`:
-   ```typescript
-   import { MyService } from "./Logic/services/MyService";
+3. `src/DI.ts`: chain `.provideClass("IFoo", Foo)`. Resolve with `appinjector.resolve("IFoo")`.
 
-   // inside constructor:
-   this.Injector = createInjector()
-     .provideClass("ISendRequest", Axios)
-     .provideClass("ITestRequest", TestRequest)
-     .provideClass("IMyService", MyService);
-   ```
+### Recipe 5: New component checklist
+1. Put it in the matching folder (`common-components/`, `data-displays/`, `containers/` …), kebab-case file, default export, `interface <Name>Props`.
+2. Text → `string.ts` keys (en + ar). Colors → new group in `color.ts` (full literal classes).
+3. Reuse `CommonInputField` / `CommonButton` / `CommonAnimationWrapper` instead of raw elements.
+4. Add a section to §4 of this file (path, props, behavior, gotchas).
+5. Run `npm run build` and `npm run lint`.
+
+### Recipe 6: Starting a new project from this template
+1. Copy the repo (or `src/`, `public/`, `index.html`, configs). Update `package.json` name and the `<title>` in `index.html`.
+2. Replace the logos in `public/` (keep the file names or update `SideMenu`, `LoginForm`, `CommonSuccessScreen`).
+3. Re-theme in `color.ts`. Rewrite the `string.ts` values. Replace the `links` in `App.tsx` and add `<Routes>`.
+4. Replace `TestRequest` with real services. Add slices as needed.
 
 ---
 
-## 4. Agent Rules & Invariants (Must Follow)
+## 8. Known Issues / TODO (from `.todo` and review)
 
-1. **NEVER import from `framer-motion`**:
-   Use `import { motion, AnimatePresence } from "motion/react";`.
-2. **NEVER import from `react-router-dom`**:
-   Use `import { useNavigate, useMatch, BrowserRouter } from "react-router";`.
-3. **Lookup & Search Bar are identical**:
-   Component 6 (Lookup) and Component 7 (Search Bar) are both implemented via [`src/search-bar.tsx`](file:///G:/common-components/common-layout-components/src/search-bar.tsx). Do not create a separate lookup component; use `SearchBar` with `choice` and `setChoice`.
-4. **Always provide matching state types for `CommonInputField`**:
-   - `type="text"` or `type="text-box"` -> `string`
-   - `type="number"` -> `number`
-   - `type="date"` -> `Date | null`
-   - `type="check"` -> `boolean`
-5. **Always wrap `SideMenu` inside router context**:
-   `SideMenuOption` calls `useMatch()` and `useNavigate()`, which will throw an error if mounted outside `<BrowserRouter>`.
-6. **Dual SideMenu layout requirement**:
-   Always mount desktop menu with `hidden lg:flex` and `animated={false}`, alongside mobile menu with `flex lg:hidden` and `animated={true}`.
+- Not done yet: cleanup refactor, color *theming* (runtime theme switching), tests, notification box component.
+- DataTable is WIP (§4). SearchBar `"Auto"` is broken (§4). CommonDialouge has no content props (§4).
+- `CommonInputField` `"check"` ignores its label. `"number"` emits strings.
+- `MainContainer.onClick` is ignored. In `CommonDialouge` the root has a duplicated `bg-black/40`, so the overlay stays dark even when it's closed (check this before relying on it).
+- Lint warning: missing deps in SearchBar `useEffect`.
