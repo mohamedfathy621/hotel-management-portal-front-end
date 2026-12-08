@@ -52,6 +52,14 @@ function room(id: string, roomNumber: string, branchId: string, type: Room["type
   return { id, roomNumber, branchId, type, price, reservationId: null, createdAt: created, updatedAt: created };
 }
 
+function client(id: string, name: string, phone: string, email: string): Client {
+  return { id, name, phone, email, createdAt: created, updatedAt: created };
+}
+
+function reservation(id: string, clientId: string, branchId: string, fromDay: number, toDay: number, discount: number | null): Reservation {
+  return { id, clientId, branchId, dateFrom: daysFromNow(fromDay), dateTo: daysFromNow(toDay), discount, createdAt: created, updatedAt: created };
+}
+
 export const stubDb = {
   users: [
     user(STUB_IDS.admin, "Administrator", "admin@hotel.local", "ADMIN", "Admin@12345"),
@@ -79,9 +87,29 @@ export const stubDb = {
     room("40000000-0000-4000-8000-000000000a03", "A03", STUB_IDS.branchAlex, "double", 1300),
   ] as Room[],
 
-  clients: [] as Client[],
-  reservations: [] as Reservation[],
+  clients: [
+    client(STUB_IDS.clientGuest, "Ali Hassan", "+20 1012345678", "guest@hotel.local"),
+    client(STUB_IDS.clientSara, "Sara Adel", "+20 1098765432", "sara@example.com"),
+    client(STUB_IDS.clientOmar, "Omar Khaled", "+971 501234567", "omar@example.com"),
+  ] as Client[],
+
+  reservations: [
+    reservation(STUB_IDS.reservationGuest, STUB_IDS.clientGuest, STUB_IDS.branchCairo, -1, 4, null),
+    reservation(STUB_IDS.reservationSara, STUB_IDS.clientSara, STUB_IDS.branchCairo, 3, 7, null),
+    reservation(STUB_IDS.reservationOmar, STUB_IDS.clientOmar, STUB_IDS.branchAlex, -10, -5, 10),
+  ] as Reservation[],
 };
+
+// Room assignments of the seeded reservations.
+const assignments: [string, string][] = [
+  [STUB_IDS.room201, STUB_IDS.reservationGuest],
+  [STUB_IDS.room102, STUB_IDS.reservationSara],
+  [STUB_IDS.roomA01, STUB_IDS.reservationOmar],
+];
+assignments.forEach(([roomId, reservationId]) => {
+  const seeded = stubDb.rooms.find((candidate) => candidate.id === roomId);
+  if (seeded) seeded.reservationId = reservationId;
+});
 
 /** Strips the password like the back end's public user. */
 export function publicUser({ password: _password, ...rest }: StubUser): User {

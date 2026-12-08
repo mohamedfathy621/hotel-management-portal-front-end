@@ -1,6 +1,7 @@
 import appinjector from "../../DI";
 import type { DropDownOption } from "../../common-components/drop-down-menu";
 import { useAsyncData } from "./useAsyncData";
+import { roomTypeLabel } from "../format";
 
 const branchService = appinjector.resolve("IBranchService");
 
@@ -19,4 +20,31 @@ export function useBranchOptions(key = "branches") {
 /** Picks the option with `id` (or null) — DropDownMenu wants the option object. */
 export function optionById(options: DropDownOption[], id: string | null | undefined) {
   return options.find((option) => option.id === id) ?? null;
+}
+
+const roomService = appinjector.resolve("IRoomService");
+const clientService = appinjector.resolve("IClientService");
+
+/**
+ * Rooms of a branch as options ("201 · King"). `availableOnly` keeps free rooms plus
+ * `keepRoomId` (the room currently assigned, when editing).
+ */
+export function useRoomOptions(branchId: string | null | undefined, availableOnly = true, keepRoomId?: string | null) {
+  const { data } = useAsyncData(
+    () =>
+      branchId
+        ? roomService.list({ branchId, limit: 100 }).then((result) => result.items)
+        : Promise.resolve([]),
+    `rooms-${branchId ?? ""}`,
+  );
+  return (data ?? [])
+    .filter((room) => !availableOnly || room.reservationId === null || room.id === keepRoomId)
+    .map((room) => ({ id: room.id, name: `${room.roomNumber} · ${roomTypeLabel(room.type)}` }));
+}
+
+/** SearchBar searchFunction for clients ("Name · email"). */
+export function searchClients(text: string) {
+  return clientService
+    .list({ search: text, limit: 10 })
+    .then((result) => result.items.map((client) => ({ id: client.id, name: `${client.name} · ${client.email}` })));
 }

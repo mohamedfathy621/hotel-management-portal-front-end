@@ -58,3 +58,8 @@ export function roomTypeLabel(type: RoomType): string {
 }
 
 export const roomTypeOptions = ROOM_TYPES.map((type) => ({ id: type, name: roomTypeLabel(type) }));
+
+/** Whole nights between two dates. */
+export function nightsBetween(from: string, to: string): number {
+  return Math.max(0, Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000));
+}
