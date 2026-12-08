@@ -1,317 +1,202 @@
-# AGENTS.md — Component Library Manual
+# AGENTS.md — Hotel Front End Manual
 
-> Source of truth for AI agents working in this repo. Read this instead of re-reading `src/`.
-> Only open a source file when you are about to edit it. The `docs/` folder is older and partly
-> outdated (wrong `G:/` paths, missing props). Trust this file over it.
+> Source of truth for AI agents. Read this instead of re-reading `src/`; open a file only to edit it.
+> `docs/` is older and partly outdated. `claude_plan.md` records how the app was built.
 
-Repo = a **React + Tailwind template / component library** (package name `common-layout-components`),
-used as the starting point for new front-end projects (for example a hotel admin dashboard).
+React + Tailwind front end for the **hotel back end** (`D:\hotel back-end`, Express + Prisma, JWT, Socket.IO).
+One app serves **staff** (`ADMIN` / `MANAGER` / `STAFF`) and **guests** (`CLIENT`, temporary accounts).
 
 ---
 
-## 0. Commands
+## 0. Commands & environment
 
 | Task | Command |
-| :--- | :--- |
-| Dev server | `npm run dev` |
-| Build (typecheck + bundle) | `npm run build` (`tsc -b && vite build`) |
-| Lint | `npm run lint` (1 known warning in `search-bar.tsx`, 0 errors) |
-| Mock API | `npx json-server basic-db.json` → `http://localhost:3000` (`/users`, `/products`) |
+| :-- | :-- |
+| Dev against the API | `npm run dev` (needs the back end on :3000) |
+| Dev on dummy data | `npm run dev:stub` (loads `.env.stub` → `VITE_USE_STUBS=true`) |
+| Build (typecheck + bundle) | `npm run build` |
+| Lint | `npm run lint` (must be 0 errors / 0 warnings) |
+| Unit tests | `npm test` (vitest; real services vs a fake transport + stub rules) |
+| Smoke test vs running API | `npm run test:smoke` (real services, creates + deletes its own data; `SMOKE_EMAIL` / `SMOKE_PASSWORD`, default the seeded admin) |
+
+Env (`.env.example`): `VITE_API_URL` (default `http://localhost:3000/api`), `VITE_SOCKET_URL` (default
+`http://localhost:3000`), `VITE_USE_STUBS` (`true` = every service is its stub). Read via `src/Logic/config.ts`.
+
+Demo logins (stub mode): `admin@hotel.local / Admin@12345`, `manager@hotel.local / Manager@123`,
+`staff@hotel.local / Staff@1234`, `guest@hotel.local / Guest@1234`. Stub activation code: `123456`.
+Real back end: seeded admin `admin@hotel.local / Admin@12345` (`npm run db:seed` there).
 
 ---
 
-## 1. Stack & Hard Rules
+## 1. Hard rules
 
-| Concern | Library | Rule |
-| :--- | :--- | :--- |
-| Framework | React 19, TypeScript ~6, Vite 8 | Function components only, default export per file |
-| Styling | Tailwind 4 (`@tailwindcss/vite`, no config file) | Utility classes only. Colors come from `src/color.ts` (see §3) |
-| Animation | `motion` (`motion/react`) | **NEVER** import `framer-motion` |
-| Routing | `react-router` 7 | **NEVER** import `react-router-dom` |
-| State | `@reduxjs/toolkit` + `react-redux` | Use `useAppDispatch` / `useAppSelector` from `src/hooks.ts` |
-| HTTP | `axios`, wrapped behind `ISendRequest` | Never call axios directly in components. Go through a DI service |
-| DI | `typed-inject` | Services declare `public static inject = [...] as const` |
-| Dates | `react-datepicker` | CSS: `react-datepicker/dist/react-datepicker.css` |
-| Icons | Boxicons 2.1.4 (CDN `<link>` in `index.html`) | `className="bx bx-<name>"` / `"bx bxs-<name>"` |
-| Font | Poppins (Google Fonts `@import` in `src/index.css`) | Applied by `MainContainer` |
-
-**Always:**
-1. No hard-coded UI text in components. Add a key to `src/string.ts` and render `strings.<key>.en` (§3).
-2. No hard-coded color classes in components. Add a token to `src/color.ts` and interpolate it (§3).
-3. Keep `npm run build` passing (strict TS: no unused vars, no `any`).
-4. Provider order in `main.tsx`: `StrictMode > BrowserRouter > Provider(store) > App`. Router-dependent components (`SideMenu*`, `CommonSuccessScreen`) must be inside `BrowserRouter`.
+1. **All HTTP goes through `ISendRequest` resolved from DI.** Only `Logic/services/Axios.ts` imports axios.
+   Components never call the transport; they call a feature service.
+2. **Every feature = interface + stub + real service**:
+   `Logic/interfaces/I<X>Service.ts` → `Logic/stubs/<X>StubService.ts` (no network, in-memory, enforces the
+   back-end rules) → `Logic/services/<X>Service.ts` (injects `ISendRequest`) → registered in `src/DI.ts` with
+   `stubOrReal<I<X>Service>(<X>StubService, <X>Service)`.
+3. **Reuse components first** (§5). New components must be generic (props-driven, no service calls inside).
+4. No hard-coded UI text: add `key|English|Arabic` to `src/string.ts`, render `strings.key.en`.
+5. No hard-coded colors: add a token group to `src/color.ts`. Values must be **complete literal Tailwind
+   classes** (`"bg-[#1E104E]"`), never built with `${}`.
+6. Imports: `motion/react` (never `framer-motion`), `react-router` (never `react-router-dom`).
+7. TS is strict (TS 6 default). ESLint (react-hooks v7) forbids: sync `setState` in an effect body, impure
+   calls like `Date.now()` during render, non-component exports from component files (put helpers in `.ts`).
+   Unused params/vars allowed only with a `_` prefix.
+8. Service methods are plain class methods: pass them as lambdas (`(q) => branchService.list(q)`).
+9. Resolve services once at module level in pages: `const branchService = appinjector.resolve("IBranchService");`
+10. Commit per feature/slice, grouped (see git log for style). Keep `build`, `lint`, `test` green.
 
 ---
 
-## 2. File Map
+## 2. File map
 
 ```
 src/
-  main.tsx                 entry: providers
-  App.tsx                  demo shell (layout + dialog); replace per project
-  string.ts                i18n dictionary  { key: { en, ar } }
-  color.ts                 Tailwind color-class tokens, grouped per component
-  store.ts / hooks.ts      redux store + typed hooks
-  DI.ts                    typed-inject container (default export `appinjector`)
-  index.css                Poppins import, tailwind import, keyframes
-  animations.css           keyframes: borderPulse, dotPulse, spiral (also duplicated in index.css)
-  css-spinners.md          notes on CSS spinner ideas
-  containers/              MainContainer, ContentContainer, NotificationContainer
-  nav-bar/                 NavBar
-  side-menu/               SideMenu, SideMenuOptionWrapper, SideMenuOption
-  common-components/       Button, InputField, DropDownMenu, SearchBar, Dialouge,
-                           AnimationWrapper, SuccessScreen, LoginForm, spinners
-  data-displays/           DataTable, PaginationHandler
-  interface-slices/        auth-slice, display-slice
-  Logic/interfaces/        ISendRequest, ITestingRequests
-  Logic/services/          Axios, TestRequest, paginationHelper (usePagination)
-  Models/                  CommonModels (CommonNavaigationLink, PaginationMetaData), BaseModel (Dictionary)
-public/                    horizontalNoBG.png, horizontalWhite.png, logoVerticalNoBg.png, logoverticalwhite.png
-basic-db.json              json-server mock data
+  main.tsx                 StrictMode > BrowserRouter > redux Provider > App
+  App.tsx                  session restore (/auth/me), session-expired logout, <AppRoutes/>, toasts, <LiveConnection/>
+  DI.ts                    typed-inject container: ISendRequest + every feature service + ISocketClient
+  string.ts / color.ts     i18n dictionary / color-class tokens
+  store.ts, hooks.ts       redux: auth, notification, display(unused legacy) · useAppDispatch/useAppSelector
+  routes/                  app-routes.tsx (all routes), navigation.ts (side menus, homeForRole), require-auth.tsx
+  containers/              Main/Content/Notification containers, portal-layout (shell), notifications-host, live-connection
+  common-components/       reusable UI (§5)
+  data-displays/           DataTable, PaginationHandler, AnswerList
+  side-menu/, nav-bar/     SideMenu (+ options), NavBar
+  pages/auth|staff|guest|shared/   one file per screen (§6)
+  interface-slices/        auth-slice, notification-slice, display-slice
+  Logic/
+    config.ts              env
+    format.ts              formatDate/DateTime/Money, roleLabel, roomTypeLabel/Options, nightsBetween,
+                           toDateInput (Date→YYYY-MM-DD), fromIso, summarizeOrderItems, formatAnswer
+    interfaces/            ISendRequests, ICrudService, ISocketClient, I<Feature>Service
+    services/              Axios, apiHelpers (createApi), CrudService, serviceFactory (stubOrReal), query (buildQuery),
+                           tokenStorage, sessionEvents, paginationHelper (usePagination), SocketClient, <Feature>Service
+    stubs/                 stubUtils, stubDb (seed + STUB_IDS), stubSession, stubRelations, StubCrud, stubBus,
+                           stubForms, SocketStubClient, <Feature>StubService
+    hooks/                 §4
+  Models/                  Api, Auth, Portal, Activities, Dining, Forms, Live, CommonModels, BaseModel
+  test/                    setup.ts (localStorage shim, zero stub latency), fakeSendRequest.ts, api.smoke.ts
 ```
-
-Note: names keep the original spelling (`Dialouge`, `Navaigation`). Don't "fix" them unless you rename every reference.
 
 ---
 
-## 3. Strings & Colors Conventions
+## 3. Data layer
 
-### `src/string.ts`
-```ts
-export const strings = { login: { en: "Login", ar: "دخول" }, ... } satisfies Record<string, LocalizedString>;
-export type Language = "en" | "ar";  export type StringKey = keyof typeof strings;
-```
-- Usage: `import { strings } from "../string";` then `{strings.login.en}`.
-- No language switching exists yet. All components read `.en`. To add RTL/i18n later, add a
-  `language` field to a redux slice and replace `.en` with `[language]` (also set `dir="rtl"` for `ar`).
-- Existing keys: `home, hotel, logo, title, noResultsFound, noDataFound, loginTitle, userName,
-  password, login, rememberMe, loadMembersError, previous, next`.
+**Back-end envelope**: `{ success, data, meta? }`; lists `meta: { page, limit(≤100), total, totalPages }`;
+errors `{ success:false, message, details? }`. Dates are ISO strings. Money: rooms/orders `number`,
+activities/menu items decimal **strings** (`"150.00"`).
 
-### `src/color.ts`
-```ts
-export const colors = { button: { primary: "bg-[#1E104E] text-white hover:..." }, ... } as const;
-```
-- Usage: ``className={`p-4 rounded-xl ${colors.dataTable.container}`}``.
-- **CRITICAL:** every value must be a *complete literal Tailwind class*. Tailwind scans source text,
-  so `` `bg-[${hex}]` `` silently produces no CSS.
-- Brand: primary `#1E104E` (deep indigo), secondary `#450693` (purple), page gradient `#F8FAFC → #EFF6FF`.
-- Groups: `spinner, button, dialouge, input, dropDown, successScreen, loginForm, contentContainer,
-  dataTable, pagination, navBar, sideMenu`. To re-theme a project, edit this one file.
+- `ISendRequest.sendRestAPIRequest<T>(method: GET|POST|PUT|PATCH|DELETE, url, body?) → { status, data }`,
+  `url` relative to `API_URL`. Real `Axios`: bearer token from `tokenStorage`, on 401 one shared refresh
+  (`POST /auth/refresh`, rotates tokens) + retry; refresh failure → `sessionEvents.emitExpired()` (App logs out).
+  Throws `ApiError(status, message, details)` (`Models/Api`); `errorMessage(e)` makes it readable.
+- `createApi(sendRequest)` → `get / list (→ Paginated<T> = {items, meta}) / post / patch / delete`, unwraps envelopes.
+- `ICrudService<T, Create, Update, Query>`: `list, getById, create, update, remove`. `CrudService` (real, takes a
+  base path) and `StubCrud` (stub, options: `collection, filter, sort, build, apply, beforeRemove, expand`).
+- Stubs share `stubDb` (seeded, fixed `STUB_IDS`), act as `currentStubUser()` (from the stored fake token),
+  throw `ApiError` like the API (`notFound/conflict/badRequest/findOr404`), and publish live events on `stubBus`.
 
----
+### DI tokens (all stub/real by env unless noted)
 
-## 4. Components (path → props → behavior → gotchas)
-
-Import paths below are relative to `src/`.
-
-### Layout
-
-**MainContainer**: `containers/Main-Container.tsx`
-- Props: `{ children: ReactNode; onClick?: () => void }`. **`onClick` is accepted but ignored.**
-- Root flex row (`w-full h-full flex-row`) with Poppins font. Holds the side menu column and ContentContainer.
-
-**ContentContainer**: `containers/content-container.tsx`
-- Props: `{ children; dimTheLights: boolean; onClick?: () => void }`
-- Page area with the gradient background. `dimTheLights` → `bg-black/50` on mobile only (desktop keeps the gradient).
-  Pass `dimTheLights={!hideSideMenu}` and `onClick={() => setHideSideMenu(true)}` so tapping outside closes the drawer.
-
-**NotificationContainer**: `containers/notification-container.tsx`
-- Props: `{ children; top?: boolean (default false → bottom-20); right?: boolean (right-5) }`
-- `fixed` flex-column stack (gap-4) for toasts. **No notification-box component exists yet.** Children are up to you.
-
-### Navigation
-
-**NavBar**: `nav-bar/nav-bar.tsx`
-- Props: `{ hideSideMenu: boolean; setHideSideMenu: Dispatch<SetStateAction<boolean>>; leftSection?; middleSection?; rightSection?: ReactNode }`
-- Height `h-17` (68px). Hamburger icon (hidden on `lg`) toggles the menu with `stopPropagation`, so it doesn't trigger ContentContainer's close.
-  Sections render in a row after the hamburger. Use `ml-auto` in `rightSection` to push it right.
-
-**SideMenu**: `side-menu/Side-Menu.tsx`
-- Props: `{ hideSideMenu: boolean; links: CommonNavaigationLink[]; animated: boolean }`
-- `CommonNavaigationLink = { name; url; icon; subLinks?: { name; url; icon }[] }` (`Models/CommonModels`).
-- 280px (`w-70`) column, `bg` primary, white logo `/horizontalWhite.png`. Slides in from the left when `animated`.
-- Active link (`useMatch(url)` or `url/*`) gets a white background. Sub-links show only while the parent route is active.
-  Clicking navigates with `useNavigate`. **Requires router.**
-- **Always mount twice** (desktop + mobile), see Recipe 1.
-
-### Inputs
-
-**CommonInputField**: `common-components/common-input-field.tsx`
-- Base props: `label: string; id: string; placeHolder?; icon?: string (boxicon class, right side); loading?: boolean (spinner replaces icon);
-  locked?: boolean (grey, disabled, shows ✕); unlock?: () => void (✕ click); onFocus?; onBlur?; disabled?`
-- Discriminated by `type`:
-  | `type` | `value` | `setValue` |
-  | :-- | :-- | :-- |
-  | `"text" \| "text-box" \| "password"` | `string` | `Dispatch<SetStateAction<string>>` |
-  | `"number"` | `number` | `Dispatch<SetStateAction<number>>` |
-  | `"date"` | `Date \| null` | `Dispatch<SetStateAction<Date \| null>>` (format `dd/MM/yyyy`, clearable) |
-  | `"check"` | `boolean` | `Dispatch<SetStateAction<boolean>>` |
-- Gotchas:
-  - `"check"` **ignores `label`** and always shows `strings.rememberMe`. Add a label prop path if you need other checkboxes.
-  - `"number"` actually calls `setValue` with the input's **string** value. Wrap with `Number()` if the type matters.
-  - `locked`, `disabled`, `onFocus` and `onBlur` only apply to text/number/password (not date/text-box/check).
-  - The label renders above the field (`flex-col gap-4`).
-
-**DropDownMenu**: `common-components/drop-down-menu.tsx`
-- Props: `{ choice: {id; name} | null; setChoice: Dispatch<SetStateAction<{name; id} | null>>; options: {id; name}[]; label: string; id: string }`
-- A static select: focusing the field opens the list. Picking an option sets `choice` and locks the field. ✕ clears it.
-  Empty `options` shows `strings.noResultsFound`. Wrapper is `w-fit`. Give the parent a width.
-
-**SearchBar**: `common-components/search-bar.tsx` (the "lookup field")
-- Props: `{ searchFunction: (s: string) => Promise<{name; id}[]>; label: string; minimumSearchLength?: number (default 3) }` plus
-  - `type: "Select"`, `choice: {name; id} | null`, `setChoice: Dispatch<SetStateAction<{name; id} | null>>` (**use this**), or
-  - `type: "Auto"`, `choice: string`, `setChoice: Dispatch<SetStateAction<string>>`
-- Select mode: typing ≥ min chars → 1000 ms debounce → `searchFunction` → result list. Clicking a result sets `choice` and locks the field. ✕ unlocks it.
-- Gotchas:
-  - **Wrap `searchFunction` in `useCallback`**. It is an effect dependency, so an inline function re-fires the search every render.
-  - Input `id` is hard-coded `"search"`, so two SearchBars on one page share an id.
-  - **`"Auto"` mode is broken:** the timer is cleared right after being set, and the field is always locked (`"" !== null`). Fix it before using it.
-  - The results list's "show" condition uses a hard-coded `3`, not `minimumSearchLength`.
-  - Results are absolutely positioned. Give the parent `relative` and a width (e.g. `w-72 relative`).
-
-### Actions & overlays
-
-**CommonButton**: `common-components/common-button.tsx`
-- Props: `{ type: "primary" | "secondary" | "dark" | "light" | "cancel"; size: "full" | "basic"; children; onClick: () => void; disabled?: boolean; style?: CSSProperties }`
-- Themes: primary = indigo, secondary = purple, dark = black, cancel = rose-600, light = white with purple text. Hover inverts to a white background with a colored border.
-  `full` = `w-full`, `basic` = `w-fit min-w-24`. Children are laid out in a row with gap-4, so an icon plus text works.
-
-**CommonDialouge**: `common-components/common-dialouge.tsx`
-- Props: `{ showDialouge: boolean; closeDialouge: () => void; sizeType?: "small" | "basic" | "medium" | "large" (default medium) }`
-- Widths: small 15vw, basic 20vw, medium 35vw, large 60vw (min 55vw on mobile, 35vw on md). Scales in on Y.
-- **It is a shell:** the content is a hard-coded `strings.title` header plus a ✕. It has **no `title`/`children` props yet**.
-  Add `title?: string; children?: ReactNode` when you need real content.
-- Must be placed in a CSS grid **on the same cell as the page** (`row-start-1 col-start-1`), see Recipe 3. Height is
-  `calc(100vh - 68px)` (assumes NavBar). `redux display.showDialouge` exists for global control.
-
-**CommonAnimationWrapper**: `common-components/common-animation-wrapper.tsx`
-- Props: `{ children; condition?: boolean (default true); fade?: boolean (default true); scaleOnX?; scaleOnY?; slideOnX?; slideOnY? }`
-- `AnimatePresence` + `motion.div` (`relative`), 0.2s. Mounts and unmounts children based on `condition`. slideOnX = from -100% x, slideOnY = from -200% y.
-
-**CommonSuccessScreen**: `common-components/common-success-screen.tsx`
-- Props: `{ successText: string; redirectText: string; redirectUrl: string }`
-- Logo, then the success heading, then a primary button that `navigate(redirectUrl)`. Grid-cell classes (`row-start-1 col-start-1`) let it overlay page content. **Requires router.**
-
-**LoginForm**: `common-components/login-form.tsx`
-- No props. Logo, "LOGIN" title, username and password fields, full-width Login button. **The submit handler is empty (`onClick={() => {}}`)**.
-  Wire it to a service and `setLoggedInState(true)`.
-
-**LoadingSpinner**: `common-components/Loading-Spinner.tsx`
-- Props: `{ size?: number }` (default 8 → 32px; size × 4 px). Inline ring spinner.
-
-**FullPageSpinner**: `common-components/Full-page-spinner.tsx`
-- No props. A 25vh ring centered in its parent (`w-full h-full`).
-
-### Data display
-
-**DataTable\<T>**: `data-displays/data-table.tsx`
-- Props: `{ headers: string[]; dataKeys: (keyof T)[]; data: T[]; tableLabel: string; noDataFound?: string }`
-- Renders a card: title, then a table (`headers[i]` ↔ `dataKeys[i]`; `Date` → `toLocaleDateString`, string/number shown, other types blank), then PaginationHandler.
-- **Work in progress. It is not usable as-is:** `loading` is internal state fixed at `true`, so it **always shows the spinner**.
-  `error` is fixed at `false`. Pagination metadata is never set, and `data` isn't sliced per page. Rows have no `key`.
-  Before using it, turn `loading`/`error`/`pagination` into props (or fetch inside), and add `key`s.
-
-**PaginationHandler**: `data-displays/pagination-handler.tsx`
-- Props: `{ pagination: PaginationMetaData; dispatch: Dispatch<PaginationAction> }`. Both come from `usePagination`.
-- "Previous" (cancel style), numbered pages (active = emerald), "Next" (secondary style). Buttons auto-disable at the bounds.
-
-**usePagination**: `Logic/services/paginationHelper.ts`
-- `const { pagination, dispatch } = usePagination({ page_index: 1, page_size: 10, total_count: 0, total_pages: 0 })`
-- Actions: `{type:"NEXT"}`, `{type:"PREVIOUS"}`, `{type:"SET_PAGE", payload:n}` (clamped), `{type:"SET_METADATA", payload:{total_count, total_pages}}`.
-  Dispatch `SET_METADATA` after each fetch. Watch `pagination.page_index` in an effect to refetch.
+| Token | Methods / notes |
+| :-- | :-- |
+| `ISendRequest` | always real `Axios` |
+| `IAuthService` | `login, logout, me, hasSession, storeSession` (persists tokens) |
+| `IUserService` | `register, getById, activate, deactivate` (no list endpoint exists) |
+| `IClientAccessService` | `sendInvitation(reservationId)`, `activate({inviteId, otp, password})` → session |
+| `IBranchService` | CRUD + `search`; delete 409 while rooms/reservations/restaurants |
+| `IRoomService` | CRUD (`branchId, type, available`) + `free(id)` |
+| `IReservationService` | list(`branchId, clientId`), get, create (`clientId` **or** `client{name,phone,email}`, `roomId`/`roomNumber`, `branchId`, `discount`), update (`roomId:null`, `discount:null`), remove → `{clientDeleted}` |
+| `IClientService` | list(`search`), getById (+reservations), update |
+| `IActivityService` / `IActivityReservationService` | CRUD; booking price defaults to price × persons; filters `activityId, clientId, from, to` |
+| `IRestaurantService` / `IMenuItemService` / `IOrderService` / `IAttractionService` | CRUD; restaurant getById includes `items`; orders `items` = ids repeated per unit, `itemDetails` in responses |
+| `IFormService` | CRUD + `submit(formId, {targetId, answers})`, `listSubmissions({targetId, formId})`, `getSubmission`, `removeSubmission` |
+| `IClientFormService` | `overview()` (forms; guests also reservations + submissions), `submit(key, {reservationId?, answers})` |
+| `IRoomServiceService` | `request(message)` (guest), `list({status, clientId})`, `resolve(id, note?)` |
+| `IChatService` | `start({clientIds, message?})`, `listConversations`, `listMessages(id)` (newest first), `send(id, body)` |
+| `IAnnouncementService` | `buffetOpen({branchId?, message?})` |
+| `ISocketClient` | live events only: `connect, disconnect, on(event, fn) → off, onConnectError`. Events: `room_service:requested/resolved`, `chat:started/message`, `buffet:open`, `system:session_expired` (refresh + reconnect), `system:force_disconnect` (logout) |
 
 ---
 
-## 5. State (Redux)
+## 4. Hooks (`src/Logic/hooks/`)
 
-- `store.ts`: `{ auth: authReducer, display: displayReducer }`. Exports `RootState` and `AppDispatch`.
-- `auth-slice`: `{ loggedIn: boolean }`, action `setLoggedInState(boolean)`.
-- `display-slice`: `{ showDialouge: boolean }`, action `setShowDialouge(boolean)` (App.tsx currently uses local state instead).
-- New slice: create `src/interface-slices/<name>-slice.ts` with `createSlice`, add it to `store.ts` `reducer`.
-- Use: `const loggedIn = useAppSelector(s => s.auth.loggedIn); const dispatch = useAppDispatch(); dispatch(setLoggedInState(true));`
+| Hook | Use |
+| :-- | :-- |
+| `usePaginatedList(fetcher, filters, pageSize=10)` | `{items, loading, error, reload, pagination, dispatch}`; filters compared by value, reset to page 1 |
+| `useAsyncData(loader, key)` | one-off loads keyed by a string: `{data, setData, loading, error, reload}` |
+| `useAsyncAction()` | `run(fn, {success?, toastError?})` → result or `undefined`; `running`, `error`, `reset` |
+| `useFormState(initial)` | `{form, field(key) /* Dispatch<SetStateAction> for inputs */, setForm, reset}` |
+| `useCrudDialogs<T>(onOpenForm)` | `formOpen, editing (null=create), openCreate, openEdit, closeForm, deleting, askDelete, cancelDelete` |
+| `useRole()` | `role, is(...), canManage (ADMIN/MANAGER), isAdmin, isGuest` |
+| `useSocketEvent(event, handler)` | subscribe while mounted |
+| `useOptions.ts` | `useBranchOptions, useRoomOptions(branchId, availableOnly, keepRoomId), useActivityOptions, useRestaurantOptions, useRestaurantMenu(id), optionById, searchClients` |
+| `usePagination` (services/paginationHelper) | reducer: `NEXT, PREVIOUS, SET_PAGE, SET_METADATA` |
 
-## 6. Services & DI
+---
 
-- `ISendRequest.sendRestAPIRequest<T>(method: "GET"|"POST"|"PUT"|"DELETE", url, body?) → Promise<{status; data: T}>`. Implemented by `Axios`.
-- `ITestingRequests` / `TestRequest`: `fetchUsers(name)`, `fetchProducts(name)` against json-server. Demo only.
-  (`fetchUsers` uses json-server v1 `name:contains=`. `fetchProducts` uses the old `name_like=` syntax, which v1 may ignore.)
-- Container: `import appinjector from "./DI";` → `appinjector.resolve("ITestRequest")`. Tokens: `"ISendRequest"`, `"ITestRequest"`.
-- Base URLs are hard-coded `http://localhost:3000`. For a real project, add an env-based base URL (`import.meta.env.VITE_API_URL`).
+## 5. Components
+
+Existing (upgraded):
+- **DataTable\<T>** `{columns: {header, key?, render?, className?}[], data, rowKey, tableLabel?, headerActions?, loading?, error?, noDataFound?, pagination?, dispatch?, onRowClick?}`. Pager shows when `total_pages > 1`.
+- **PaginationHandler** `{pagination, dispatch, siblings=2}` (windowed page numbers).
+- **CommonDialouge** `{showDialouge, closeDialouge, title?, children?, footer?, sizeType: small|basic|medium|large}`: fixed full-screen modal, body scrolls (no grid placement needed).
+- **CommonInputField** types `text | text-box | password | number (emits numbers) | date (+withTime) | check (uses label)`; `locked/unlock`, `icon`, `loading`, `disabled`.
+- **DropDownMenu** `{choice, setChoice(option|null), options: {id,name}[], label, id, fullWidth?, disabled?}` (static select; wrap in `relative` div inside dialogs).
+- **SearchBar** `type:"Select"` (async lookup → choice) or `"Auto"` (debounced text → `setChoice`, use as list search); `id`, `minimumSearchLength`, `debounceMs`, `placeHolder`.
+- **CommonButton** `{type: primary|secondary|dark|light|cancel, size: full|basic, onClick?, htmlType?: button|submit, disabled?}`.
+- **LoginForm** `{onSubmit(email, password), loading?, error?, title?, footer?}`.
+- **CommonSuccessScreen**, **FullPageSpinner**, **LoadingSpinner** `{size}`, **CommonAnimationWrapper**, **SideMenu** (scrolls), **NavBar**, containers.
+
+New:
+- **FormDialog** `{open, title, onClose, onSubmit, children, saving?, error?, submitLabel?, submitType?, submitDisabled?, sizeType?}`: dialog + form + Cancel/Submit. **ConfirmDialog** (delete wording by default).
+- **PageHeader** `{title, subtitle?, actions?}` · **FilterBar** (children get `sm:w-60` cells) · **StatusBadge** `{label, tone: success|warning|danger|info|neutral}` · **IconButton** `{icon, label, onClick, tone?, disabled?}` (stops row click) · **InfoCard** `{title, value?, icon?, onClick?, children?}`.
+- **NotificationBox** + `NotificationsHost` (redux `pushNotification(type, message)`).
+- **QuantitySelector** `{options: {id, name, hint?}[], quantities: Record<id, n>, onChange}`.
+- **DynamicForm** `{questions: {id, label, type, options}[], values: Record<questionId, AnswerValue>, onChange}` · **AnswerList** `{answers}`.
+- **ChatThread** `{messages: {id, body, mine, author?, at}[], onSend(body) → Promise<boolean>, header?, loading?}`.
+- **PortalLayout** `{links}` (shell with `<Outlet/>`, user menu, drawer auto-closes on navigation) · **LiveConnection**.
+
+---
+
+## 6. Routes (`routes/app-routes.tsx`, menus in `routes/navigation.ts`)
+
+Public: `/login`, `/activate?invite=&otp=` (guest activation → `/guest/home`).
+Staff (`RequireAuth roles=STAFF_ROLES`): `/dashboard`, `/room-service`, `/chats`, `/branches`, `/rooms?branchId=`,
+`/reservations`, `/clients`, `/activities`, `/activities/bookings`, `/restaurants`, `/restaurants/:id` (menu),
+`/orders`, `/attractions`, `/forms`, `/forms/submissions?formId=&targetId=`, `/announcements`, `/users` (ADMIN).
+Create/delete buttons follow the API: most managed by `useRole().canManage`.
+Guest (`roles=["CLIENT"]`): `/guest/home`, `/guest/room-service`, `/guest/chats`, `/guest/restaurants`,
+`/guest/attractions`, `/guest/forms`. `/` redirects by role; unknown → 404 page.
 
 ---
 
 ## 7. Recipes
 
-### Recipe 1: App shell (what `App.tsx` does)
-```tsx
-const [hideSideMenu, setHideSideMenu] = useState(true);
-const links: CommonNavaigationLink[] = [
-  { url: "/Home", name: strings.home.en, icon: "bx bxs-home",
-    subLinks: [{ url: "/Home/Hotel", name: strings.hotel.en, icon: "bx bx-home-alt" }] },
-];
-<MainContainer>
-  <div className="hidden lg:flex lg:w-82"><div className="fixed">
-    <SideMenu hideSideMenu={false} animated={false} links={links} />
-  </div></div>
-  <div className="flex lg:hidden">
-    <SideMenu hideSideMenu={hideSideMenu} animated links={links} />
-  </div>
-  <ContentContainer dimTheLights={!hideSideMenu} onClick={() => setHideSideMenu(true)}>
-    <NavBar hideSideMenu={hideSideMenu} setHideSideMenu={setHideSideMenu} />
-    <div className="grid min-w-0 flex-1 h-full w-full">
-      <div className="row-start-1 col-start-1 z-10 p-8">{/* page / <Routes> */}</div>
-      <CommonDialouge showDialouge={open} closeDialouge={() => setOpen(false)} />
-    </div>
-  </ContentContainer>
-</MainContainer>
-```
-Pages: put `<Routes><Route path="/Home" element={...}/></Routes>` (from `react-router`) inside the page cell.
+### Add a CRUD feature `Foo`
+1. `Models/<Domain>.ts`: `Foo`, `FooInput`, `FooQuery extends ListQuery`.
+2. `Logic/interfaces/IFooService.ts`: `export type IFooService = ICrudService<Foo, FooInput, Partial<FooInput>, FooQuery>;` (or an interface with extra methods).
+3. `Logic/services/FooService.ts`: `extends CrudService<...>`, `static inject = ["ISendRequest"] as const`, `super(sendRequest, "/foos")`.
+4. `Logic/stubs/stubDb.ts`: add a seeded `foos` collection. `Logic/stubs/FooStubService.ts`: `extends StubCrud` with the back-end's rules.
+5. `DI.ts`: `.provideFactory("IFooService", stubOrReal<IFooService>(FooStubService, FooService))`.
+6. Page `pages/staff/foos-page.tsx`, copied from `branches-page.tsx` (PageHeader + FilterBar + DataTable +
+   FormDialog + ConfirmDialog + `usePaginatedList` / `useFormState` / `useCrudDialogs` / `useAsyncAction`).
+7. Route in `app-routes.tsx`, link in `navigation.ts`, strings (`key|en|ar`), tests (real: URL/body via `FakeSendRequest`; stub: rules).
 
-### Recipe 2: Lookup field
-```tsx
-const [choice, setChoice] = useState<{ id: string; name: string } | null>(null);
-const svc = appinjector.resolve("ITestRequest");
-const search = useCallback(async (t: string) => (await svc.fetchUsers(t)).map(u => ({ id: u.id, name: u.name })), [svc]);
-<div className="w-72 relative">
-  <SearchBar type="Select" label={strings.<key>.en} searchFunction={search} choice={choice} setChoice={setChoice} />
-</div>
-```
+### Listen to a live event
+`useSocketEvent("room_service:requested", () => list.reload())`. Global toasts live in `containers/live-connection.tsx`.
+For a new event: add it to `SocketEventMap`, emit it from the relevant stub via `stubBus.emit(event, payload, audience)`.
 
-### Recipe 3: Overlay grid (dialog / success screen)
-The page content and the overlay share one grid cell: `<div className="grid">` → children both `row-start-1 col-start-1`,
-page `z-10`. The dialog switches itself to `z-10` with a dim background when open.
-
-### Recipe 4: New DI service
-1. `src/Logic/interfaces/IFoo.ts` → `export interface IFoo { getAll(): Promise<Foo[]> }`
-2. `src/Logic/services/Foo.ts`:
-   ```ts
-   export class Foo implements IFoo {
-     public static inject = ["ISendRequest"] as const;
-     constructor(private api: ISendRequest) {}
-     async getAll() { return (await this.api.sendRestAPIRequest<Foo[]>("GET", `${BASE}/foo`)).data; }
-   }
-   ```
-3. `src/DI.ts`: chain `.provideClass("IFoo", Foo)`. Resolve with `appinjector.resolve("IFoo")`.
-
-### Recipe 5: New component checklist
-1. Put it in the matching folder (`common-components/`, `data-displays/`, `containers/` …), kebab-case file, default export, `interface <Name>Props`.
-2. Text → `string.ts` keys (en + ar). Colors → new group in `color.ts` (full literal classes).
-3. Reuse `CommonInputField` / `CommonButton` / `CommonAnimationWrapper` instead of raw elements.
-4. Add a section to §4 of this file (path, props, behavior, gotchas).
-5. Run `npm run build` and `npm run lint`.
-
-### Recipe 6: Starting a new project from this template
-1. Copy the repo (or `src/`, `public/`, `index.html`, configs). Update `package.json` name and the `<title>` in `index.html`.
-2. Replace the logos in `public/` (keep the file names or update `SideMenu`, `LoginForm`, `CommonSuccessScreen`).
-3. Re-theme in `color.ts`. Rewrite the `string.ts` values. Replace the `links` in `App.tsx` and add `<Routes>`.
-4. Replace `TestRequest` with real services. Add slices as needed.
+### Call a custom endpoint
+Add a method to the feature interface, implement it with `this.api.<verb>()` in the real service and in-memory in the stub.
 
 ---
 
-## 8. Known Issues / TODO (from `.todo` and review)
+## 8. Known limitations
 
-- Not done yet: cleanup refactor, color *theming* (runtime theme switching), tests, notification box component.
-- DataTable is WIP (§4). SearchBar `"Auto"` is broken (§4). CommonDialouge has no content props (§4).
-- `CommonInputField` `"check"` ignores its label. `"number"` emits strings.
-- `MainContainer.onClick` is ignored. In `CommonDialouge` the root has a duplicated `bg-black/40`, so the overlay stays dark even when it's closed (check this before relying on it).
-- Lint warning: missing deps in SearchBar `useEffect`.
+- UI renders English only (`.en`); Arabic values exist for a future language switch (`dir="rtl"`).
+- No user-list endpoint: the Users page keeps users registered or looked up in this session.
+- Stub live events reach the same browser tab only (no cross-tab bus).
+- `display-slice` is unused legacy; `docs/` predates this app.

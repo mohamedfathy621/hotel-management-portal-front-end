@@ -134,3 +134,18 @@ the end, a smoke test of the real services against the running back end (login w
 - No user-list endpoint exists, so the Users page offers register + lookup by id + activate/deactivate.
 - The UI stays in English for now (`.en`). The Arabic values are filled in `string.ts` for later RTL work.
 - New dependencies: `socket.io-client` (live events) and `vitest` (tests).
+
+---
+
+## 8. Status (2026-12-08)
+
+All phases are done, each in its own commit (`git log`). Verified with `npm run build`, `npm run lint`
+(clean), `npm test` (15 unit tests), screenshots of every screen in stub mode, and `npm run test:smoke`
+(6 end-to-end checks of the real services against the running back end: login, silent token refresh,
+portal flow, server-side pricing, forms, buffet announcement, socket handshake).
+
+Deviations from the plan:
+- `CommonDialouge` became a fixed modal (no grid placement), which simplified every page.
+- Extra reusable pieces: `IconButton`, `InfoCard`, `QuantitySelector`, `DynamicForm`, `AnswerList`, `ChatThread`,
+  generic `ICrudService` / `CrudService` / `StubCrud`.
+- Guest home is `/guest/home` so side-menu highlighting stays exact.

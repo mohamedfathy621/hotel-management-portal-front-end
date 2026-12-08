@@ -1,9 +1,9 @@
 import { ApiError, type ListQuery, type Paginated } from "../../Models/Api";
 
-/** Simulated network latency for stub services. */
-export const STUB_LATENCY_MS = 200;
+/** Simulated network latency for stub services (tests set it to 0). */
+export const stubSettings = { latencyMs: 200 };
 
-export function delay<T>(value: T, ms = STUB_LATENCY_MS): Promise<T> {
+export function delay<T>(value: T, ms = stubSettings.latencyMs): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), ms));
 }
 
